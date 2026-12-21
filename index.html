@@ -3,216 +3,280 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="对照立创天空星筑基学习板的 20 页原理图，查阅芯片功能、信号路径、SW7 拨码和引脚冲突。">
-<title>立创天空星筑基学习板 · 电路设计笔记</title>
-<link rel="stylesheet" href="site/style.css">
-<script src="site/app.js?v=2" defer></script>
+<meta name="description" content="跟着 20 页原理图，从灯亮了电机却不转、插卡后串口没反应等实际问题，读懂立创天空星筑基学习板。">
+<title>立创天空星筑基学习板电路设计笔记</title>
+<link rel="stylesheet" href="site/style.css?v=3">
+<script src="site/app.js?v=3" defer></script>
 </head>
 <body id="top">
-<div class="mast"><nav class="limit">
-<a href="#top" class="logo"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="20" height="20" rx="4"/><path d="M11 1v5m5-5v5m5-5v5M11 26v5m5-5v5m5-5v5M1 11h5m-5 5h5m-5 5h5m20-10h5m-5 5h5m-5 5h5"/><path fill="currentColor" stroke="none" d="m16 8 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg>天空星<span>电路笔记</span></a>
-<a href="#modules">模块目录</a><a href="#switches">拨码速查</a><a href="#trouble">故障排查</a><a href="#sources">参考资料</a>
-<a class="git" href="https://github.com/Oakley-gif/LCKFB-SkyStar">GitHub ↗</a>
-</nav></div>
-<div class="cover"><div class="limit hero">
-<div class="intro"><div class="kicker">SKYSTAR &nbsp; / &nbsp; CIRCUIT NOTES</div>
-<h1>立创天空星<br>筑基学习板</h1>
-<p>对照 20 页原理图，从电源输入到电机反馈，<br>逐个读懂器件的作用和信号的走向。</p>
-<div class="actions"><a href="#modules">开始阅读　↓</a><a download href="电路设计/立创天空星筑基学习板电路设计总结.md">下载 Markdown</a></div></div>
-<figure><img src="site/board.svg" width="640" height="404" alt="学习板功能插图，展示主控、通信和控制区域"><figcaption>功能示意图 · 接线请以原理图为准</figcaption></figure>
-</div></div>
-<main class="limit">
-<div class="toolbar" id="modules"><h2>电路模块</h2><label><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input type="search" aria-label="搜索模块或器件" placeholder="搜索模块或芯片，例如 HX711"><kbd>/</kbd></label></div>
-<div class="layout">
-<aside><button id="menu" aria-expanded="false" aria-controls="toc">展开模块目录 ＋</button><div id="toc"><details open><summary>核心板与供电</summary><a href="#m01"><small>01</small>核心板连接与引脚分配</a><a href="#m02"><small>02</small>主电源与保护</a><a href="#m03"><small>03</small>隔离电源</a></details><details open><summary>通信与扩展</summary><a href="#m04"><small>04</small>以太网</a><a href="#m05"><small>05</small>CAN 与 RS485</a><a href="#m06"><small>06</small>TF 卡与外部扩展</a></details><details open><summary>存储、音频与传感器</summary><a href="#m07"><small>07</small>SPI 存储和运动检测</a><a href="#m08"><small>08</small>音频编解码</a><a href="#m09"><small>09</small>双声道功率放大</a><a href="#m10"><small>10</small>I2C 外设与总线中继</a><a href="#m11"><small>11</small>GPIO 扩展</a></details><details open><summary>电机驱动与位置反馈</summary><a href="#m12"><small>12</small>板载步进驱动</a><a href="#m13"><small>13</small>外部步进驱动接口</a><a href="#m14"><small>14</small>两路直流电机驱动</a><a href="#m15"><small>15</small>编码器反馈</a></details><details open><summary>灯光、采集与人机交互</summary><a href="#m16"><small>16</small>可编程彩灯</a><a href="#m17"><small>17</small>蜂鸣器、电位器、舵机与温度接口</a><a href="#m18"><small>18</small>称重采集</a><a href="#m19"><small>19</small>按键、旋钮、显示与继电器</a></details><details open><summary>功能选择与排查</summary><a href="#m20"><small>20</small>功能选择</a></details></div></aside>
+<header><nav class="limit"><a href="#top">天空星电路笔记</a><a href="#switches">拨码表</a><a href="#trouble">排查</a><a href="#sources">资料</a><a href="https://github.com/Oakley-gif/LCKFB-SkyStar">GitHub ↗</a></nav></header>
+<main class="limit" id="modules">
+<aside>
+<div class="tools"><button id="menu" aria-expanded="false" aria-controls="toc">展开目录</button><input type="search" aria-label="搜索模块或器件" placeholder="搜索模块或器件"></div>
+<div id="toc"><details open><summary>供电与核心板</summary>
+<a href="#m01"><small>01</small>核心板与底板</a>
+<a href="#m02"><small>02</small>电源与保护</a>
+<a href="#m03"><small>03</small>隔离供电</a>
+</details>
+<details open><summary>对外通信</summary>
+<a href="#m04"><small>04</small>以太网</a>
+<a href="#m05"><small>05</small>CAN 与 RS485</a>
+<a href="#m06"><small>06</small>TF 卡与串口</a>
+</details>
+<details open><summary>存储、音频与传感器</summary>
+<a href="#m07"><small>07</small>SPI 存储与六轴传感器</a>
+<a href="#m08"><small>08</small>音频采集与播放</a>
+<a href="#m09"><small>09</small>扬声器与功放</a>
+<a href="#m10"><small>10</small>I2C 与传感器</a>
+<a href="#m11"><small>11</small>GPIO 扩展</a>
+</details>
+<details open><summary>电机与编码器</summary>
+<a href="#m12"><small>12</small>板载步进驱动</a>
+<a href="#m13"><small>13</small>外部步进驱动</a>
+<a href="#m14"><small>14</small>直流电机与 PWM</a>
+<a href="#m15"><small>15</small>编码器与测速</a>
+</details>
+<details open><summary>输入与输出</summary>
+<a href="#m16"><small>16</small>WS2812 彩灯</a>
+<a href="#m17"><small>17</small>电位器、蜂鸣器与舵机</a>
+<a href="#m18"><small>18</small>HX711 称重</a>
+<a href="#m19"><small>19</small>旋钮、显示与继电器</a>
+</details>
+<details open><summary>引脚复用</summary>
+<a href="#m20"><small>20</small>SW7 与引脚切换</a>
+</details>
+</div>
+</aside>
 <div class="reading">
-<p class="notice"><strong>上电前</strong>　普通实验可用 USB 供电。板载电机驱动需要匹配的 12 V 或 24 V 外部电源。继电器仅接 36 V 以下直流负载，禁止接入市电。</p>
+<div class="intro"><h1>立创天空星筑基学习板电路设计笔记</h1>
+<div class="meta"><a href="#m01">从第 01 页开始</a> · <a download href="电路设计/立创天空星筑基学习板电路设计总结.md">下载 Markdown</a></div>
+<p>假如你把程序烧进板子，按键有反应，灯也亮了，偏偏电机一动不动，你会先改哪一行代码？</p>
+<p>我会先看一眼，板子上是不是只接了一根 USB 线。USB 能让单片机跑起来，板上的直流和步进电机驱动还得另接电源。弄清楚电从哪儿来，就能少走不少弯路。</p>
+<p>第一次看这 20 页原理图，我建议你先挑一个感兴趣的外设。顺着图找三件事，<strong>谁给它供电，谁给它发信号，最后能看到什么现象。</strong> 下面的编号和官方原理图页码一一对应，手边有板子的话，可以边看边找。</p>
+<blockquote>
+<p>普通按键、指示灯实验可用核心板 USB 供电。使用板载直流或步进电机驱动时，按电机和驱动器的要求选择 12 V 或 24 V 外部电源。接线前先断电。继电器实验只接 36 V 以下直流负载，禁止接市电。</p>
+</blockquote>
+</div>
 <div id="result" hidden role="status"><span></span><button>清除搜索</button></div>
-<section class="chapter"><h2>核心板与供电</h2><article id="m01"><header><h3><b>01</b>核心板连接与引脚分配</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-1-pin-out" target="_blank" rel="noopener">原理图 ↗</a></header><p>H1、H2 两组排母将核心板的电源和信号引到底板。原理图上相同的网络名代表电气连接，例如在核心板接口找到 <code>PD3</code> 后，可以沿同名网络追到第 06 页的 TF 卡检测电路。</p>
-<p>底板使用 LDO 线性稳压器提供稳定电压，用 MT9700 限制供电路径的异常电流。官方说明中的约 2 A 是限流保护值，实际可用电流还受 USB 供电端、线缆和板上负载限制。</p>
-</article><article id="m02"><header><h3><b>02</b>主电源与保护</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-2-main-power-supply" target="_blank" rel="noopener">原理图 ↗</a></header><p>外部电源从 DC1 圆孔插座或 P3 接线端子进入，SW1 选择输入路径。只接一路电源时，SW1 也可以用来通断该路电源。</p>
-<div class="wrap"><table>
-<thead>
-<tr>
-  <th>电路环节</th>
-  <th>主要器件</th>
-  <th>工作方式</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-  <td>输入保护</td>
-  <td>U4 自恢复保险丝、D3 单向 TVS</td>
-  <td>过流时保险丝升阻限流，TVS 抑制瞬态尖峰，两者配合提供反接保护</td>
-</tr>
-<tr>
-  <td>输入滤波</td>
-  <td>L2 共模滤波器</td>
-  <td>减少沿电源线传播的共模干扰</td>
-</tr>
-<tr>
-  <td>降压</td>
-  <td>U3 XL4015E1、电感、续流二极管、电容</td>
-  <td>开关管周期性通断，电感储能和放能，输出电容减小纹波，得到 5 V</td>
-</tr>
-<tr>
-  <td>输出过压保护</td>
-  <td>U7 TL431、Q1 PMOS、R4、R9</td>
-  <td>分压电路监测 5 V 输出，超过设定值时关断 Q1，切断后级供电</td>
-</tr>
-</tbody>
-</table></div>
-<p>R4 为 1.69 kΩ，R9 为 1.5 kΩ。按 TL431 的典型参考电压计算，保护阈值约为 <strong>2.495 × (1 + 1.69 / 1.5) ≈ 5.31 V</strong>。这是理论动作点，实际值受器件误差影响。</p>
-<p>官方说明对外部输入下限有 7 V 和 8 V 两种表述。若要在低输入电压下使用，应先核对对应版本的原理图和稳压条件。</p>
-</article><article id="m03"><header><h3><b>03</b>隔离电源</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-3-isolated-power-supply" target="_blank" rel="noopener">原理图 ↗</a></header><p>LED1 指示底板 3.3 V 电源状态。两组隔离电源模块给 CAN、RS485、继电器和光耦等电路供电，让外部接口侧拥有独立的电源和参考地。</p>
-<p>隔离电源负责传递能量，数字隔离器或光耦负责传递信号。读图时要分清 MCU 地和隔离侧地。外部接线或测量设备把两侧地线短接后，原有隔离就会失效。</p>
-</article></section><section class="chapter"><h2>通信与扩展</h2><article id="m04"><header><h3><b>04</b>以太网</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-4-eth" target="_blank" rel="noopener">原理图 ↗</a></header><p><strong>信号路径</strong>　MCU 内部以太网 MAC ↔ RMII ↔ LAN8720A ↔ 带网络变压器的 HR911105A 网口 ↔ 网线。</p>
-<p>MAC 处理数据帧，LAN8720A 负责把数字信号与网线差分信号相互转换。MDC、MDIO 用于配置和读取 PHY 状态。选用核心板时，先确认 MCU 具备对应的以太网 MAC 和 RMII 引脚。</p>
-</article><article id="m05"><header><h3><b>05</b>CAN 与 RS485</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-5-can-rs485" target="_blank" rel="noopener">原理图 ↗</a></header><p>两种接口都用差分信号提高抗干扰能力，并通过隔离器把 MCU 侧与总线侧分开。</p>
-<div class="wrap"><table>
-<thead>
-<tr>
-  <th>项目</th>
-  <th>CAN</th>
-  <th>RS485</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-  <td>MCU 侧</td>
-  <td>CAN 控制器的 TX、RX</td>
-  <td>UART 的 TX、RX 和方向控制脚</td>
-</tr>
-<tr>
-  <td>隔离器</td>
-  <td>U18，CA-IS3722CHS</td>
-  <td>U20、U21，隔离数据与方向信号</td>
-</tr>
-<tr>
-  <td>收发器</td>
-  <td>U19，TJA1042T</td>
-  <td>U22，SP485</td>
-</tr>
-<tr>
-  <td>外部线路</td>
-  <td>CANH、CANL</td>
-  <td>A、B</td>
-</tr>
-<tr>
-  <td>方向控制</td>
-  <td>无需单独切换收发方向</td>
-  <td>方向脚下拉，默认接收。发送完成后切回接收</td>
-</tr>
-<tr>
-  <td>端口保护</td>
-  <td>CAN 专用静电保护器件</td>
-  <td>U23，SM712 瞬态保护器件</td>
-</tr>
-</tbody>
-</table></div>
-<p>板上可通过跳线接入 120 Ω 终端电阻。在线形总线中，通常只在两个物理端点配置匹配电阻。连接多个节点时，先检查总线已有的终端配置。</p>
-</article><article id="m06"><header><h3><b>06</b>TF 卡与外部扩展</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-6-ext-sdio-spi-2xuart-indep-uart" target="_blank" rel="noopener">原理图 ↗</a></header><p>U24～U29 是六个单刀双掷模拟开关，由 TF 卡座的检测信号 <code>PD3 / TF_OR_EXT_IO_SWITCH</code> 统一控制。它们把同一组 MCU 引脚切换到不同连接路径。</p>
+<section class="chapter">
+<h2>一、先看电从哪儿来</h2>
+<article id="m01">
+<h3><small>01</small>核心板和底板各管什么？</h3>
+<p>插在底板上的小板叫核心板，上面的单片机（MCU）负责运行程序。下面那块大板叫底板，电源、按键、传感器和电机驱动都接在这里。两块板通过 H1、H2 两组排母相连。</p>
+<p>看原理图时，有些线只画了一小截，末尾写着 PA0、PD3 这样的名字。它们叫网络标签。你可以把它理解成导线的名字。两页上出现同一个全局网络名，就表示这根线从这一页接到了另一页。</p>
+<p>你可以先试着追一根线。在第 01 页的排母上找到 PD3，再翻到第 06 页找它。你会发现，插一张 TF 卡，竟然能影响旁边的串口能不能用。到第 06 页我们再看原因。</p>
+<a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-1-pin-out" target="_blank" rel="noopener">对照第 01 页原理图 ↗</a>
+</article>
+<article id="m02">
+<h3><small>02</small>为什么接了 12 V 电源，芯片却用 3.3 V？</h3>
+<p>先把第 02 页拆成两条路看。外部电源从圆孔插座 DC1 或接线端子 P3 进入，SW1 选择用哪一路。经过输入保护后，电源分成两路。</p>
+<pre><code class="language-text">一路送到电机驱动，给电机提供动力
+另一路经过 XL4015E1 降到 5 V
+    ├─ 给功放、彩灯等供电
+    └─ 再经过稳压器降到 3.3 V，给单片机等供电
+</code></pre>
+<p>先看降压这一路。U3（XL4015E1）里面的开关快速通断。开关闭合时，电感储存能量。开关断开时，电感通过续流二极管继续给负载供电。输出电容把电压的起伏压小，芯片根据输出电压调整通断时间，把电压稳定在 5 V。</p>
+<p>再看旁边几组容易混淆的保护器件。</p>
 <ul>
-<li><strong>未插卡</strong>时，LED2 熄灭，可按核心板支持情况把对应排针配置为 SDIO、SPI3 或 UART4、UART5。</li>
-<li><strong>插卡后</strong>，LED2 亮起，该组引脚供 TF 卡使用，对应排针断开。软件无法通过 PCA9555 强制改回。</li>
+<li><strong>入口处的 U4、D3 和 L2</strong> 分别是自恢复保险丝、瞬态抑制二极管和共模滤波器。前两者配合应对过流、瞬时高压和反接，L2 减少电源线传来的干扰。</li>
+<li><strong>输出处的 U7 和 Q1</strong> 负责看住 5 V 这一路。假如降压电路出故障，电压升得太高，TL431 就会控制 Q1 断开，保护后面的器件。</li>
+<li><strong>3.3 V 支路上的 LDO 和 MT9700</strong> 各有分工。LDO 负责把电压稳住，MT9700 负责在电流过大时限流。</li>
 </ul>
-</article></section><section class="chapter"><h2>存储、音频与传感器</h2><article id="m07"><header><h3><b>07</b>SPI 存储和运动检测</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-7-spi-device" target="_blank" rel="noopener">原理图 ↗</a></header><p>多个 SPI 器件共用 SCK、MOSI、MISO，通过各自的 CS 片选信号决定谁响应。</p>
+<p>如果你想试着算一次保护电压，找到图里的 R4（1.69 kΩ）和 R9（1.5 kΩ）。这两个电阻给 TL431 分压。用它的典型参考电压 2.495 V 来算，保护动作点约为 <strong>2.495 × (1 + 1.69 ÷ 1.5) ≈ 5.31 V</strong>。正常供电仍是 5 V。</p>
+<p>回到开头的问题。USB 接上以后，逻辑电路已经有电，电机那一路却可能没电。所以看到灯亮，只能说明给这盏灯供电的那一路在工作。</p>
+<a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-2-main-power-supply" target="_blank" rel="noopener">对照第 02 页原理图 ↗</a>
+</article>
+<article id="m03">
+<h3><small>03</small>为什么原理图里会有好几种地？</h3>
+<p>先看 LED1。它亮起来，说明底板的 3.3 V 电源有输出。再看旁边两组隔离电源。你可以在原理图上分别圈出输入端和输出端的地线，看看它们的名字是否相同。电路里的“地”是测量电压时选作 0 V 的参考点。</p>
+<p>假设你用一根很长的线，把学习板接到另一台设备上。两边都把自己的地当作 0 V，实际却可能有电压差。直接把两边的地线连起来，就可能有额外的电流流过，干扰通信。</p>
+<p>这块板用隔离电源把能量送到外侧，用数字隔离器或光耦把信号传过去。这样，CAN、RS485 等接口可以在各自一侧工作。看图时记住一点，别把不同名字的地随手短接，否则就绕过了隔离电路。</p>
+<a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-3-isolated-power-supply" target="_blank" rel="noopener">对照第 03 页原理图 ↗</a>
+</article>
+</section>
+<section class="chapter">
+<h2>二、单片机怎样和外面通信</h2>
+<article id="m04">
+<h3><small>04</small>从单片机到网线，中间经过了什么？</h3>
+<p>沿着网口往回找，最先看到的是 J1（HR911105A）。这个网口里带有网络变压器，负责电气隔离。再往里就是 LAN8720A，通常把它叫作 PHY，也就是物理层芯片。</p>
+<p>发送数据时，单片机内部的以太网控制器（MAC）先把数据组织成一帧，通过一组叫 RMII 的信号线交给 LAN8720A。它再把数据变成适合在网线上传输的电信号。收数据时，方向正好相反。</p>
+<p>如果插上网线，连接灯亮了，电脑却联系不上板子，可以先查两边的 IP 地址和子网设置。灯亮说明物理连接已经建立，后面还有网络配置这一步。换用其他核心板之前，也要确认单片机支持以太网 MAC 和 RMII。</p>
+<a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-4-eth" target="_blank" rel="noopener">对照第 04 页原理图 ↗</a>
+</article>
+<article id="m05">
+<h3><small>05</small>CAN 和 RS485 为什么都要用两根信号线？</h3>
+<p>看 CANH 和 CANL。接收器关心的是两根线之间的电压差。假设附近电机启动，两根线上都叠加了约 0.2 V 的干扰，两者相减时，这部分干扰就大致抵消了。RS485 的 A、B 两根线也利用了这个原理。</p>
+<p>两种接口的区别，在写程序时最容易体会。</p>
 <ul>
-<li><strong>U30 W25Q128</strong> 是 128 Mbit，即 16 MB 的外部 Flash，适合保存字库、图片和固件。需要改写已有数据时，要考虑按扇区擦除。</li>
-<li><strong>U32 ICM-42688-P</strong> 集成三轴加速度计和三轴陀螺仪，输出加速度和角速度。结合算法可估计姿态。</li>
+<li><strong>CAN</strong> 由单片机内部的 CAN 控制器处理收发。信号经过 U18 数字隔离器和 U19（TJA1042T）收发器，最后接到 CANH、CANL。程序不用单独拨一个引脚来切换方向。</li>
+<li><strong>RS485</strong> 用串口传数据，U20、U21 隔离数据和方向信号，U22（SP485）驱动 A、B 线。这块板默认接收。要发数据，先切到发送，等最后一位真正发完，再切回接收。</li>
 </ul>
-<p>SPI2 与 I2S2 音频通道共用部分引脚。切换用途时，硬件开关与 MCU 外设配置都要同步修改。</p>
-</article><article id="m08"><header><h3><b>08</b>音频编解码</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-8-audio" target="_blank" rel="noopener">原理图 ↗</a></header><p>ES8388 把麦克风的模拟信号转为数字采样，也把数字音频还原为模拟信号。I2C1 负责写入音量、采样率和通道配置，I2S2 负责传输连续的音频数据。</p>
+<p>如果接收端总是读错最后一个字节，先看看你是不是刚把数据交给串口就切回了接收。串口把数据收进发送缓冲区，到最后一位真正离开引脚，中间还差一小段时间。</p>
+<p>图里的 120 Ω 电阻用来减小信号反射。常见的线形总线通常在两个物理端点各接一只。先看学习板处在总线的什么位置，再决定要不要接上终端跳线。</p>
+<a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-5-can-rs485" target="_blank" rel="noopener">对照第 05 页原理图 ↗</a>
+</article>
+<article id="m06">
+<h3><small>06</small>插入 TF 卡后，为什么扩展串口用不了了？</h3>
+<p>现在可以把第 01 页的 PD3 接着往下看了。TF 卡座里有个检测开关，插卡时它会改变 PD3 的电平。这个信号还接到 U24～U29 六个模拟开关上，决定这组引脚与谁相连。</p>
+<p>不插卡时，LED2 熄灭，扩展排针可用。根据单片机的功能，可以把这组引脚配置成 SDIO、SPI3，或者 UART4 和 UART5。插卡后，LED2 亮起，硬件把对应的扩展排针断开，这组引脚留给 TF 卡。</p>
+<p>下次遇到 UART4 突然没数据，先看一眼 LED2。这里由卡座自动控制，改波特率或拨 SW7 都解决不了。需要取卡时，先停止读写，再断电操作。</p>
+<a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-6-ext-sdio-spi-2xuart-indep-uart" target="_blank" rel="noopener">对照第 06 页原理图 ↗</a>
+</article>
+</section>
+<section class="chapter">
+<h2>三、存数据、读传感器和播放声音</h2>
+<article id="m07">
+<h3><small>07</small>两颗芯片共用 SPI，单片机怎么知道在和谁说话？</h3>
+<p>第 07 页有两颗很适合对照着看的芯片。U30（W25Q128）能保存图片、字库和固件，容量是 128 Mbit，换算成字节就是 16 MB。U32（ICM-42688-P）测量三个方向的加速度和绕三个轴的角速度，合起来就是常说的六轴传感器。</p>
+<p>它们共用 SPI2 的时钟线和数据线，各自还有一根片选线 CS。读存储器时，单片机把存储器的 CS 拉低，传感器的 CS 保持高电平。读传感器时，交换这两根线的状态。</p>
+<p>第一次调试，建议先读芯片的标识寄存器。读到手册里对应的值，再去写存储程序或做姿态计算。若两颗都读不到，先查共用的部分，尤其是 SW7 第 3 位有没有切到音频。</p>
+<a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-7-spi-device" target="_blank" rel="noopener">对照第 07 页原理图 ↗</a>
+</article>
+<article id="m08">
+<h3><small>08</small>录音和放音，信号分别往哪儿走？</h3>
+<p>拿手机录一句话再播放，实际上做了两次转换。板上的 ES8388 就能完成这两件事。</p>
 <ul>
-<li><strong>录音</strong>　麦克风 → ES8388 放大与模数转换 → I2S2 → MCU。</li>
-<li><strong>播放</strong>　MCU → I2S2 → ES8388 数模转换 → 耳机或后级功放。</li>
+<li><strong>录音时</strong>，麦克风把声音变成微弱的电压变化。ES8388 把它放大，再定时测量电压，变成一串数字交给单片机。</li>
+<li><strong>放音时</strong>，单片机把这一串数字送回来。ES8388 把数字还原成变化的电压，送到耳机或功放。</li>
 </ul>
-<p>耳机接口容易接触人体静电，信号线上加有 TVS 保护器件。</p>
-</article><article id="m09"><header><h3><b>09</b>双声道功率放大</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-9-power-amp" target="_blank" rel="noopener">原理图 ↗</a></header><p>ES8388 的第二组左右声道输出分别接入两颗 HT6872 D 类功放。功放提高带负载能力，驱动外接扬声器。板上提供 MX1.25 接口和焊接位置，方便接入左右两只喇叭。</p>
-</article><article id="m10"><header><h3><b>10</b>I2C 外设与总线中继</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-10-i2c-device" target="_blank" rel="noopener">原理图 ↗</a></header><p>SCL 提供时钟，SDA 传输数据。多个器件接到同一组线上，MCU 用设备地址选择通信对象。</p>
+<p>I2C 和 I2S 只差一个字母，怎么区分？试着一边听歌一边调音量。你把音量从 20 调到 30，走的是 I2C。你正在听的那段音乐，连续的采样数据走的是 I2S。</p>
+<p>这块板的 I2S2 和 SPI2 共用部分引脚。想边录边存，可以用核心板上的 TF 卡。第 07 页的 SPI Flash 在这时没法同时占用这组线。</p>
+<a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-8-audio" target="_blank" rel="noopener">对照第 08 页原理图 ↗</a>
+</article>
+<article id="m09">
+<h3><small>09</small>耳机里有声音，喇叭为什么还要接功放？</h3>
+<p>耳机贴着耳朵，较小的功率就能听清。要让桌上的喇叭发出足够大的声音，输出电路得提供更大的电流。板上用了两颗 HT6872 功率放大器，分别驱动左、右声道的喇叭。</p>
+<p>所以，耳机能听见、喇叭却没声音时，我会先看 SW7 第 1 位。它默认让功放静音。接着再看 ES8388 的第二组输出有没有打开，最后核对喇叭是否接到了对应的输出口。这样就能把检查范围缩到放音电路的后半段。</p>
+<a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-9-power-amp" target="_blank" rel="noopener">对照第 09 页原理图 ↗</a>
+</article>
+<article id="m10">
+<h3><small>10</small>I2C 只有两根线，怎么接这么多器件？</h3>
+<p>SCL 这根线管时钟，SDA 这根线传数据。单片机先发出一个设备地址，地址相符的器件才回应。和上一节 SPI 对比一下，SPI 常用单独的片选线选设备，I2C 把地址放在数据里发送。</p>
 <div class="wrap"><table>
 <thead>
 <tr>
   <th>器件</th>
-  <th>测量或保存什么</th>
-  <th>典型用途</th>
+  <th>你能拿它做什么</th>
 </tr>
 </thead>
 <tbody>
 <tr>
   <td>U40 AT24C02C</td>
-  <td>256 字节掉电保持数据</td>
-  <td>保存校准值、菜单设置等小量参数</td>
+  <td>用 256 字节存少量设置。比如关机前记住音量，下次通电再读回来。</td>
 </tr>
 <tr>
   <td>U41 SD3078</td>
-  <td>日期与时间</td>
-  <td>装好备用电池后，主电源断开仍可走时</td>
+  <td>记录日期和时间。装好备用电池后，主电源断开也能继续走时。</td>
 </tr>
 <tr>
   <td>U42 INA226</td>
-  <td>总线电压和采样电阻压降</td>
-  <td>根据电阻压降计算电流，再结合电压得到功率</td>
+  <td>测量电压和电流，看看点亮灯珠前后，板子多用了多少功率。</td>
 </tr>
 <tr>
   <td>U43 AHT20-F</td>
-  <td>环境温度和相对湿度</td>
-  <td>环境监测与显示</td>
+  <td>读取环境温度和相对湿度，可以用来做桌面温湿度计。</td>
 </tr>
 </tbody>
 </table></div>
-<p>板面积大、挂接器件多，会增大总线电容，使信号上升变慢。官方在 V1.1 版加入 U77、U78 两颗 PCA9517 中继器，将负载分段，改善上升沿。</p>
-</article><article id="m11"><header><h3><b>11</b>GPIO 扩展</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-11-i2c-gpio-exp" target="_blank" rel="noopener">原理图 ↗</a></header><p>PCA9555PW 通过 I2C 扩展 16 个数字端口。P0 组的 8 路参与功能选择，P1 组的 8 路控制白色 LED。程序可以改写 P0 组来切换外设，因此排查引脚冲突时还要检查软件对扩展芯片的配置。</p>
-</article></section><section class="chapter"><h2>电机驱动与位置反馈</h2><article id="m12"><header><h3><b>12</b>板载步进驱动</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-12-int-step-motor-drive" target="_blank" rel="noopener">原理图 ↗</a></header><p>U47 TMC2209 控制两相绕组电流。MCU 用 STEP 发脉冲、DIR 定方向、ENN 控制使能，ENN 低电平有效。SW7 的第 8 位通过 U48～U50 选择板载驱动或外部驱动接口。</p>
-<p>SW3 的 MS1、MS2 设置细分，SPREAD 选择驱动模式。以步距角 1.8° 的电机和默认 8 细分为例，每圈需要 <code>360 ÷ 1.8 × 8 = 1600</code> 个脉冲。输入 1600 Hz 时，理论转速为 60 转/分。若电机失步，实际位置会偏离脉冲计数推算的位置。</p>
-</article><article id="m13"><header><h3><b>13</b>外部步进驱动接口</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-13-ext-step-motor-connector" target="_blank" rel="noopener">原理图 ↗</a></header><p>MCU 的 STEP、DIR、ENN 经过光耦传给外部驱动器，电机绕组接在外部驱动器上。STEP 变化快，使用高速光耦 U51 TLP2362 保留脉冲时序。方向与使能信号变化较慢，由 U52、U53 两颗 EL357N 隔离。</p>
-</article><article id="m14"><header><h3><b>14</b>两路直流电机驱动</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-14-dc-motor-drive" target="_blank" rel="noopener">原理图 ↗</a></header><p>U54 和 U55 各用一颗 AT8236 驱动一路电机。内部 H 桥改变绕组电流方向来控制正反转，PWM 占空比改变平均驱动电压。两路 ISEN 脚各有 150 mΩ 电阻，用于设定电流限制。</p>
-<p>相同占空比下，负载变化也会改变转速。要维持目标转速，需要结合下一页的编码器反馈。</p>
-</article><article id="m15"><header><h3><b>15</b>编码器反馈</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-15-encoder" target="_blank" rel="noopener">原理图 ↗</a></header><p>板上提供三个编码器接口，并在直接连接 MCU 的信号线上加了静电保护。A、B 两相的先后顺序表示转向，累计计数反映相对位移，固定时间内的计数变化可换算成转速。</p>
-<p><strong>闭环调速示例</strong>　MCU 比较目标转速与编码器测得的实际转速，计算误差后调整 PWM，再读取下一次反馈。换算转速时，每圈计数要包含实际采用的倍频方式。测减速箱输出轴时还要计入减速比。</p>
-</article></section><section class="chapter"><h2>灯光、采集与人机交互</h2><article id="m16"><header><h3><b>16</b>可编程彩灯</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-16-ws2812" target="_blank" rel="noopener">原理图 ↗</a></header><p>三颗 WS2812 串联传输颜色数据，MCU 用一根信号线就能分别控制每颗灯的红、绿、蓝亮度。SN74LVC1T45 把 3.3 V 数据电平转换到 5 V，增加高电平识别裕量。SW7 第 7 位选择板载灯珠或外接灯条。</p>
-</article><article id="m17"><header><h3><b>17</b>蜂鸣器、电位器、舵机与温度接口</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-17-beep-adc-servo-ds18b20" target="_blank" rel="noopener">原理图 ↗</a></header><div class="wrap"><table>
-<thead>
-<tr>
-  <th>外设</th>
-  <th>电路如何工作</th>
-  <th>可做的实验</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-  <td>有源、无源蜂鸣器</td>
-  <td>共用一个 IO，由三极管驱动，续流二极管抑制关断尖峰。有源型控制通断，无源型用方波控制音调</td>
-  <td>报警与音阶播放</td>
-</tr>
-<tr>
-  <td>R123 电位器</td>
-  <td>10 kΩ 电位器分压，旋钮位置改变 ADC 输入电压</td>
-  <td>让旋钮调节 LED 亮度</td>
-</tr>
-<tr>
-  <td>两路舵机接口</td>
-  <td>提供 5 V 供电，三极管电路转换控制电平，用脉宽指定目标位置</td>
-  <td>控制舵机角度，脉宽范围按具体型号设置</td>
-</tr>
-<tr>
-  <td>U70 外设座</td>
-  <td>可接 DS18B20 或 DHT11，按各自通信时序读数</td>
-  <td>数字温度或温湿度采集</td>
-</tr>
-</tbody>
-</table></div>
-<p>以 12 位 ADC、3.3 V 参考电压为例，输入 1.65 V 时，理想读数约为 <code>1.65 ÷ 3.3 × 4095 ≈ 2048</code>。</p>
-</article><article id="m18"><header><h3><b>18</b>称重采集</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-18-hx711" target="_blank" rel="noopener">原理图 ↗</a></header><p>称重传感器受力后，电阻电桥产生微小的差分电压。HX711 放大信号并进行 24 位模数转换。MCU 读出原始计数，再通过去皮和已知砝码标定换算重量。</p>
-<p>HX711 采用 5 V 供电，MCU 采用 3.3 V 电平，U71、U73 分别处理两个方向的信号。时钟 <code>PD_SCK</code> 从 MCU 发往 HX711，数据 <code>DOUT</code> 从 HX711 返回 MCU。此接口和部分外部 ADC 排针共用引脚。</p>
-</article><article id="m19"><header><h3><b>19</b>按键、旋钮、显示与继电器</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-19-led-key-ec11-relay-lcd" target="_blank" rel="noopener">原理图 ↗</a></header><ul>
-<li><strong>按键与旋钮</strong>　SW5、SW6 是独立按键，按下 EC11 触发第三个按键。旋转时读取 A、B 相即可判断方向和步数，适合用来浏览菜单、按下确认。</li>
-<li><strong>LED 与 LCD</strong>　FPC 接口可连接配套 2.0 英寸屏幕。LED16 与背光共用 GPIO，使用屏幕时可拔下 JUMP13 短接帽，使 LED16 脱离该控制线。</li>
-<li><strong>继电器</strong>　控制信号经过 EL357N 光耦，再由驱动电路控制线圈。线圈使用隔离电源。未吸合时公共端 COM 与常闭端 NC 相通，吸合后 COM 与常开端 NO 相通。按官方要求，实验负载仅限 <strong>36 V 以下直流电</strong>。</li>
+<p>第一次用 I2C，可以先跑一次地址扫描。按板子的默认设置，扫到 0x38，就说明温湿度传感器给了回应。下一步才是发送测量命令、读取温度和湿度。</p>
+<p>这里值得多看一眼 INA226。电流经过一个已知阻值的小电阻，会产生很小的电压差。测出这个压差，再除以电阻值，就能算出电流。这就是欧姆定律在电路板上的一个用途。</p>
+<p>如果你拿到的是 V1.1 版，还能看到 U77、U78 两颗 PCA9517。板上器件多，走线也长，信号从低电平升到高电平需要更久。设计者用这两颗中继器把总线分段，让每段连接的负载小一些。</p>
+<a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-10-i2c-device" target="_blank" rel="noopener">对照第 10 页原理图 ↗</a>
+</article>
+<article id="m11">
+<h3><small>11</small>八盏白灯为什么不用八个单片机引脚？</h3>
+<p>GPIO 就是单片机的通用输入输出引脚。假如八盏灯各占一根线，其他外设就少了八根线可用。这块板加了一颗 PCA9555PW，通过刚才讲的 I2C 扩展出 16 个输入输出口。</p>
+<p>其中 P1 这组的 8 个口控制白灯，P0 这组的 8 个口参与外设选择。写流水灯时，先把 P1 对应的口设成输出，再让点亮的位置逐个移动。先别动 P0，这样就不会在点灯的同时，意外切换到别的外设。</p>
+<a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-11-i2c-gpio-exp" target="_blank" rel="noopener">对照第 11 页原理图 ↗</a>
+</article>
+</section>
+<section class="chapter">
+<h2>四、让电机转起来，再知道它转了多少</h2>
+<article id="m12">
+<h3><small>12</small>步进电机转一圈，要发多少个脉冲？</h3>
+<p>第 12 页的 U47（TMC2209）负责按顺序控制电机线圈中的电流。单片机只需要给它三个信号。ENN 拉低，允许驱动器工作。DIR 决定方向。STEP 每收到一个有效脉冲，驱动器就让电机前进一个小步。</p>
+<p>假设手上的电机每个整步转 1.8°，一圈就是 360 ÷ 1.8 = 200 个整步。板子默认设置为 8 细分，也就是把一个整步分成 8 个小步。这样，一圈就需要 200 × 8 = 1600 个脉冲。</p>
+<p>现在试着想一下，想让它转半圈，该改什么？发 800 个脉冲就够了。想让它用更短时间转完这半圈呢？脉冲数保持 800，把脉冲间隔缩短。</p>
+<p>所以，<strong>脉冲总数决定想转多远，脉冲频率决定想转多快。</strong> 如果负载太大或起步太急，电机可能跟不上，这就是失步。上面的计算都以没有失步为前提。</p>
+<a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-12-int-step-motor-drive" target="_blank" rel="noopener">对照第 12 页原理图 ↗</a>
+</article>
+<article id="m13">
+<h3><small>13</small>有了板载驱动，为什么还留外部驱动接口？</h3>
+<p>有些步进电机需要更大的驱动电流，可以另配合适的驱动器。这时，板子负责发出脉冲、方向和使能信号，外部驱动器负责给线圈供电。接线时要把电机线圈接到外部驱动器的电机输出端。</p>
+<p>看图里的三个光耦，它们用光把控制信号从一侧传到另一侧。STEP 脉冲可能来得很密，所以这里用高速光耦 U51（TLP2362）。方向和使能变化慢一些，U52、U53 用的是 EL357N。</p>
+<p>容易拨错的是 SW3 和 SW7。<strong>SW3 设置板载驱动的细分和工作模式，SW7 第 8 位选择信号送到哪一套驱动器。</strong> 如果用了外部驱动器，每圈需要多少脉冲就要看外部驱动器自己的细分设置。</p>
+<a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-13-ext-step-motor-connector" target="_blank" rel="noopener">对照第 13 页原理图 ↗</a>
+</article>
+<article id="m14">
+<h3><small>14</small>直流电机怎么反转，又怎么调速？</h3>
+<p>如果把普通有刷直流电机的两根电源线对调，电机就会反转。在板子上，U54 和 U55 两颗 AT8236 各控制一路电机，芯片内部的 H 桥通过切换四个开关，改变电流流过电机的方向。每颗芯片的 ISEN 脚还接了一只 150 mΩ 的电阻，用来设置限流值。</p>
+<p>那调速呢？可以让驱动器反复接通、断开。假如每个周期有四分之一的时间在驱动，占空比就是 25%。改成四分之三，占空比就是 75%。这种控制方式叫脉宽调制，简称 PWM。</p>
+<p>如果你想比较两次转速，先把电机固定好，保持负载不变，只调整占空比。通常占空比越高，电机就转得越快。但 50% 占空比并不保证转速正好是最高转速的一半。你给轮子加上负载，速度还会变。要知道它到底转多快，就得看下一页。</p>
+<a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-14-dc-motor-drive" target="_blank" rel="noopener">对照第 14 页原理图 ↗</a>
+</article>
+<article id="m15">
+<h3><small>15</small>编码器怎么量出真实转速？</h3>
+<p>你可以想象在轮子边缘画一圈等距刻度。轮子转起来时，传感器每经过一道刻度就给出信号。编码器还提供 A、B 两路错开一点的信号，单片机看哪一路先变化，就能判断转向。</p>
+<p>举个例子。假设你已经确认，输出轴每转一圈，单片机的计数器就增加 600。现在 1 秒内增加了 300，那就是每秒半圈，换算下来是每分钟 30 圈。</p>
+<p>这里最容易算错的是“每圈 600 个计数”。如果编码器装在电机轴上，而你测的是减速箱输出轴，换算时还得考虑减速比和定时器的计数方式。最直观的办法是先核对输出轴转一整圈时，计数器到底变化多少。</p>
+<p>有了实测速度，就可以做闭环调速了。比如目标是每分钟 40 圈，实际只有 30 圈，程序就适当增大 PWM 占空比，过一会儿再测、再调。这个反复比较和修正的过程，就是闭环控制。</p>
+<a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-15-encoder" target="_blank" rel="noopener">对照第 15 页原理图 ↗</a>
+</article>
+</section>
+<section class="chapter">
+<h2>五、从旋钮、灯光和声音看输入输出</h2>
+<article id="m16">
+<h3><small>16</small>一根数据线怎么让三颗灯显示三种颜色？</h3>
+<p>板上三颗 WS2812 按顺序串接。单片机一次发出三组颜色数据，第一颗取走属于自己的那一组，把后面的传下去。第二颗、第三颗依次接收。每颗灯都能分别调节红、绿、蓝三种颜色的亮度。</p>
+<p>单片机发出的高电平约为 3.3 V，灯珠用 5 V 供电。图中的电平转换器 SN74LVC1T45 把数据信号转换到 5 V 一侧，让灯珠更容易准确识别高低电平。</p>
+<p>第一次试，可以把三颗灯依次设成红、绿、蓝，亮度调低一点。三颗都不亮，先确认 SW7 第 7 位在 OFF。第一颗正常、后面不亮，再查发送的数据长度，以及前一颗灯到后一颗灯的连接。</p>
+<a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-16-ws2812" target="_blank" rel="noopener">对照第 16 页原理图 ↗</a>
+</article>
+<article id="m17">
+<h3><small>17</small>转一下旋钮，单片机读到的是什么？</h3>
+<p>这一页我建议先看 R123。它是一个 10 kΩ 的电位器。两端接着固定电压和地，转动旋钮时，中间引脚的电压会跟着变。单片机里的模数转换器（ADC）负责把这个电压读成一个数。</p>
+<p>假设 ADC 设成 12 位，参考电压为 3.3 V，可用读数就是 0 到 4095。中间引脚如果测到 1.65 V，正好是参考电压的一半，读数就应该在 2048 附近。实际读数在附近跳动几格很常见。</p>
+<p>可以做一个小实验。先把 ADC 读数打印到串口，慢慢转旋钮，观察数字怎么变。接着把读数除以 4095，换算成 PWM 占空比，去调 LED16 的亮度。例如读到 2048，占空比就接近 50%。这样一来，输入电压、程序里的数字和眼前的亮度就对应起来了。</p>
+<p>同一页还有三个常用外设。</p>
+<ul>
+<li><strong>蜂鸣器</strong>有两种。有源蜂鸣器自己能振荡，给它通电就能响。无源蜂鸣器需要程序连续输出方波，改变频率就能改变音调。SW7 第 4 位在两者之间切换。</li>
+<li><strong>舵机</strong>用控制脉冲的宽度指定目标位置。具体的脉宽范围要看舵机手册。板上的两路舵机和第 2 路直流电机共用控制引脚。</li>
+<li><strong>U70 接口</strong>可接 DS18B20 温度传感器或 DHT11 温湿度传感器。它们各用一根数据线，但读数时序不同，换传感器也要换对应的驱动程序。</li>
 </ul>
-</article></section><section class="chapter"><h2>功能选择与排查</h2><article id="m20"><header><h3><b>20</b>功能选择</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-20-function-selection" target="_blank" rel="noopener">原理图 ↗</a></header><p>SW7 是八路拨码开关。它改变模拟开关的控制电平，使同一组 MCU 引脚接到不同外设。PCA9555PW 可以通过软件接管这些选择。TF 卡检测则由卡座独立控制。</p>
-</article></section>
-<section id="switches" class="extra"><h2>SW7 八位拨码速查</h2><div class="wrap"><table>
+<a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-17-beep-adc-servo-ds18b20" target="_blank" rel="noopener">对照第 17 页原理图 ↗</a>
+</article>
+<article id="m18">
+<h3><small>18</small>单片机有 ADC，电子秤为什么还要用 HX711？</h3>
+<p>刚才转电位器时，电压变化很明显。换成称重传感器，把一枚硬币放上去，传感器里的电阻只会发生很小的变化，电桥两个输出端之间的电压差也很小。HX711 先放大这点差别，再用内部的 24 位 ADC 转成数字。</p>
+<p>单片机通过 PD_SCK 发时钟，通过 DOUT 读数据。因为板上的 HX711 用 5 V 供电，单片机用 3.3 V 电平，两根线分别经过 U71、U73 这两颗电平转换器。</p>
+<p>读到数字后，还得告诉程序多少读数对应一克。假设空秤读数是 10000，放上 100 克砝码后读数变成 15000，那么每克对应 (15000 − 10000) ÷ 100 = 50 个计数。</p>
+<p>现在换一个物体，读数是 11500。先减掉空秤的 10000，再除以 50，得到 30 克。<strong>减掉空秤读数叫去皮，用已知重量确定换算关系叫标定。</strong> 这里的数字只是演算示例，你的秤要用自己的实测值。</p>
+<a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-18-hx711" target="_blank" rel="noopener">对照第 18 页原理图 ↗</a>
+</article>
+<article id="m19">
+<h3><small>19</small>两种旋钮长得很像，读法有什么不同？</h3>
+<p>再看看 EC11。它也能转，但和第 17 页的电位器不同。电位器给出一个电压，程序可以直接读出当前位置。EC11 每转一格，A、B 两路信号就按一定顺序变化，程序据此决定把菜单往上移还是往下移。</p>
+<p>比如做一个音量菜单。旋钮顺时针转一格，音量加一。反向转一格，音量减一。按下旋钮，确认选择。再把音量存进第 10 页的 EEPROM，下次开机就能恢复上次的设置。</p>
+<p>同页的 SW5、SW6 是两个独立按键。LCD 接口可接配套的 2.0 英寸屏幕。调背光时如果 LED16 也跟着变亮，原因是两者共用一根控制线。断电后拔下 JUMP13 跳线帽，就能断开这盏灯。</p>
+<p>还有一组独立电路用来控制继电器。单片机的信号先经过 EL357N 光耦，再控制线圈。线圈没吸合时，公共端 COM 与常闭端 NC 相连。线圈吸合后，COM 改为与常开端 NO 相连。想让小灯平时熄灭、吸合时点亮，就选 COM 和 NO 这对触点。</p>
+<p><strong>继电器实验只接 36 V 以下的直流负载，禁止接市电。</strong></p>
+<a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-19-led-key-ec11-relay-lcd" target="_blank" rel="noopener">对照第 19 页原理图 ↗</a>
+</article>
+</section>
+<section class="chapter">
+<h2>六、外设没反应时，先看看信号走到了哪里</h2>
+<article id="m20">
+<h3><small>20</small>拨码开关和程序，谁决定引脚接到哪里？</h3>
+<p>这块板上有些功能共用同一组单片机引脚。设计者加了一组模拟开关，让同一根线可以接到两个不同的去处。SW7 上的八个小开关负责选择功能，下面这张表就是拿来查它们的。</p>
+<p>举个常见的例子。你刚做完舵机实验，接着想让小车跑起来，结果只有一个轮子转。这时先看 SW7 第 5 位。它在 OFF 时，控制信号送给舵机。拨到 ON，信号才送给第 2 路直流电机。如果还想读这一路电机的编码器，第 6 位也要切到 ON。</p>
+<p>如果拨对了还没反应，再回头看第 11 页。程序可以通过 PCA9555 的 P0 口接管这些选择，优先级高于手动拨码。至于第 06 页的 TF 卡，走的是卡座自己的检测电路，要单独检查 LED2。</p>
+<a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-20-function-selection" target="_blank" rel="noopener">对照第 20 页原理图 ↗</a>
+</article>
+</section>
+
+<section id="switches" class="extra"><h2>SW7 八位拨码速查</h2>
+<p>下面列的是程序没有接管时，各个拨码位置对应的功能。找准板上标注的 ON 方向，再对照表格看。</p>
+<div class="wrap"><table>
 <thead>
 <tr>
   <th>拨码位</th>
@@ -263,56 +327,56 @@
 </tr>
 </tbody>
 </table></div>
-<p>配置前请确认程序是否通过 PCA9555 接管了拨码选择。TF 卡插入检测独立于 SW7。详见<a href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-1-3-%E8%B5%84%E6%BA%90%E5%86%B2%E7%AA%81%E5%AF%B9%E7%85%A7%E8%A1%A8">官方资源冲突对照表</a>。</p>
-</section><section id="trouble" class="extra"><h2>引脚复用与排查速查表</h2><div class="wrap"><table>
+</section>
+<section id="trouble" class="extra"><h2>遇到问题，先从哪儿查？</h2>
+<div class="wrap"><table>
 <thead>
 <tr>
-  <th>遇到的现象</th>
-  <th>共用的资源</th>
-  <th>优先检查</th>
+  <th>你看到的现象</th>
+  <th>先做的检查</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-  <td>开启音频后读不到 Flash 或六轴传感器</td>
-  <td>SPI2 与 I2S2</td>
-  <td>确认模拟开关选通目标通道，MCU 同步切换到相应外设模式</td>
+  <td>指示灯亮，直流或步进电机不动</td>
+  <td>看电机那一路有没有接外部电源，再看 SW1 选中了哪个输入口。</td>
 </tr>
 <tr>
-  <td>插卡后扩展串口或 SPI3 不工作</td>
-  <td>TF 卡与外部排针</td>
-  <td>看 LED2 和 PD3。LED2 亮时对应排针已断开</td>
+  <td>耳机能听见，喇叭不响</td>
+  <td>查 SW7 第 1 位和 ES8388 的第二组输出。</td>
 </tr>
 <tr>
-  <td>步进电机有脉冲却不转</td>
-  <td>板载驱动与外部驱动</td>
-  <td>核对 SW7 第 8 位、软件选择、ENN 电平和电机供电</td>
+  <td>昨天还能读 Flash，今天加了录音就读不到</td>
+  <td>查 SW7 第 3 位。SPI2 和 I2S2 不能同时用这组引脚。</td>
 </tr>
 <tr>
-  <td>外接灯条或板载彩灯无响应</td>
-  <td>两路 WS2812 数据路径</td>
-  <td>核对 SW7 第 7 位和软件选择</td>
+  <td>插卡后 UART4 没数据</td>
+  <td>看 LED2。灯亮时，扩展排针已断开。</td>
 </tr>
 <tr>
-  <td>启用称重后外部 ADC 读数异常</td>
-  <td>HX711 与外部 ADC 排针</td>
-  <td>确认当前只启用目标功能，检查对应引脚模式</td>
+  <td>小车第二个轮子能转，程序却读不到它的速度</td>
+  <td>看 SW7 第 6 位。第 5 位控制电机，第 6 位选择编码器。</td>
 </tr>
 <tr>
-  <td>调屏幕背光时 LED 同步变化</td>
-  <td>LCD 背光与 LED16</td>
-  <td>检查 JUMP13 短接帽</td>
+  <td>调屏幕背光时，LED16 也跟着亮</td>
+  <td>两者共用控制线。想单独用屏幕，断电后拔下 JUMP13。</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>建议排查顺序</strong>　先确认供电和接口选择，再检查拨码、跳线及 PCA9555 的输出状态，最后检查 MCU 引脚模式、时钟和通信时序。若涉及 TF 卡，先看卡座检测状态。</p>
-</section><section id="sources" class="extra"><h2>官方资料</h2><ul>
+<p>如果只能记住一个排查习惯，我建议你每次只改一处。改之前先想好，改对了应该看到什么。比如把第 6 位切到电机编码器后，先看计数值是否随车轮转动而变化。等这一步对了，再调速度控制程序，心里就有底了。</p>
+</section>
+<section id="sources" class="extra"><h2>官方资料</h2>
+<p>想对着图读，可以从官方硬件说明第 3.3 节开始。不同版本的核心板和底板可能有差异，接线时请核对手上板子的丝印和对应版本的原理图。</p>
+<ul>
 <li><a href="https://oshwhub.com/li-chuang-kai-fa-ban/tian-kong-xing-zhu-ji-xue-xi-ban">开源硬件工程</a> · 查原理图、元件位号与实际网络连接</li>
 <li><a href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html">筑基学习板硬件说明</a> · 第 3.3 节逐页介绍原理图，第 3.4 节介绍供电</li>
 <li><a href="https://wiki.lckfb.com/zh-hans/web-tool/fdb-pinout/introduce.html">引脚分配与资源冲突说明</a> · 查拨码开关与各组复用关系</li>
 <li><a href="https://wiki.lckfb.com/zh-hans/fdb/skystar.html">天空星核心板说明</a> · 核对核心板型号与可用外设</li>
 </ul>
 </section>
-</div></div></main>
-<footer><div class="limit">Oakley-gif · 个人学习笔记<a href="#top">返回顶部 ↑</a></div></footer>
-</body></html>
+
+<footer><a href="#top">返回开头 ↑</a><a download href="电路设计/立创天空星筑基学习板电路设计总结.md">下载 Markdown</a></footer>
+</div>
+</main>
+</body>
+</html>
