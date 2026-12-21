@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="对照立创天空星筑基学习板的 20 页原理图，查阅芯片功能、信号路径、SW7 拨码和引脚冲突。">
+<title>立创天空星筑基学习板 · 电路设计笔记</title>
+<link rel="stylesheet" href="site/style.css">
+<script src="site/app.js" defer></script>
+</head>
+<body id="top">
+<div class="mast"><nav class="limit">
+<a href="#top" class="logo"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="20" height="20" rx="4"/><path d="M11 1v5m5-5v5m5-5v5M11 26v5m5-5v5m5-5v5M1 11h5m-5 5h5m-5 5h5m20-10h5m-5 5h5m-5 5h5"/><path fill="currentColor" stroke="none" d="m16 8 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg>天空星<span>电路笔记</span></a>
+<a href="#modules">模块目录</a><a href="#switches">拨码速查</a><a href="#trouble">故障排查</a><a href="#sources">参考资料</a>
+<a class="git" href="https://github.com/Oakley-gif/LCKFB-SkyStar">GitHub ↗</a>
+</nav></div>
+<div class="cover"><div class="limit hero">
+<div class="intro"><div class="kicker">SKYSTAR &nbsp; / &nbsp; CIRCUIT NOTES</div>
+<h1>立创天空星<br>筑基学习板</h1>
+<p>对照 20 页原理图，从电源输入到电机反馈，<br>逐个读懂器件的作用和信号的走向。</p>
+<div class="actions"><a href="#modules">开始阅读　↓</a><a download href="电路设计/立创天空星筑基学习板电路设计总结.md">下载 Markdown</a></div></div>
+<figure><img src="site/board.svg" width="640" height="404" alt="学习板功能插图，展示主控、通信和控制区域"><figcaption>功能示意图 · 接线请以原理图为准</figcaption></figure>
+</div></div>
+<main class="limit">
+<div class="toolbar" id="modules"><h2>电路模块</h2><label><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input type="search" aria-label="搜索模块或器件" placeholder="搜索模块或芯片，例如 HX711"><kbd>/</kbd></label></div>
+<div class="layout">
+<aside><button id="menu" aria-expanded="false" aria-controls="toc">展开模块目录 ＋</button><div id="toc"><details open><summary>核心板与供电</summary><a href="#m01"><small>01</small>核心板连接与引脚分配</a><a href="#m02"><small>02</small>主电源与保护</a><a href="#m03"><small>03</small>隔离电源</a></details><details open><summary>通信与扩展</summary><a href="#m04"><small>04</small>以太网</a><a href="#m05"><small>05</small>CAN 与 RS485</a><a href="#m06"><small>06</small>TF 卡与外部扩展</a></details><details open><summary>存储、音频与传感器</summary><a href="#m07"><small>07</small>SPI 存储和运动检测</a><a href="#m08"><small>08</small>音频编解码</a><a href="#m09"><small>09</small>双声道功率放大</a><a href="#m10"><small>10</small>I2C 外设与总线中继</a><a href="#m11"><small>11</small>GPIO 扩展</a></details><details open><summary>电机驱动与位置反馈</summary><a href="#m12"><small>12</small>板载步进驱动</a><a href="#m13"><small>13</small>外部步进驱动接口</a><a href="#m14"><small>14</small>两路直流电机驱动</a><a href="#m15"><small>15</small>编码器反馈</a></details><details open><summary>灯光、采集与人机交互</summary><a href="#m16"><small>16</small>可编程彩灯</a><a href="#m17"><small>17</small>蜂鸣器、电位器、舵机与温度接口</a><a href="#m18"><small>18</small>称重采集</a><a href="#m19"><small>19</small>按键、旋钮、显示与继电器</a></details><details open><summary>功能选择与排查</summary><a href="#m20"><small>20</small>功能选择</a></details></div></aside>
+<div class="reading">
+<p class="notice"><strong>上电前</strong>　普通实验可用 USB 供电。板载电机驱动需要匹配的 12 V 或 24 V 外部电源。继电器仅接 36 V 以下直流负载，禁止接入市电。</p>
+<div id="result" hidden role="status"><span></span><button>清除搜索</button></div>
+<section class="chapter"><h2>核心板与供电</h2><article id="m01"><header><h3><b>01</b>核心板连接与引脚分配</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-1-pin-out" target="_blank" rel="noopener">原理图 ↗</a></header><p>H1、H2 两组排母将核心板的电源和信号引到底板。原理图上相同的网络名代表电气连接，例如在核心板接口找到 <code>PD3</code> 后，可以沿同名网络追到第 06 页的 TF 卡检测电路。</p>
+<p>底板使用 LDO 线性稳压器提供稳定电压，用 MT9700 限制供电路径的异常电流。官方说明中的约 2 A 是限流保护值，实际可用电流还受 USB 供电端、线缆和板上负载限制。</p>
+</article><article id="m02"><header><h3><b>02</b>主电源与保护</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-2-main-power-supply" target="_blank" rel="noopener">原理图 ↗</a></header><p>外部电源从 DC1 圆孔插座或 P3 接线端子进入，SW1 选择输入路径。只接一路电源时，SW1 也可以用来通断该路电源。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+  <th>电路环节</th>
+  <th>主要器件</th>
+  <th>工作方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>输入保护</td>
+  <td>U4 自恢复保险丝、D3 单向 TVS</td>
+  <td>过流时保险丝升阻限流，TVS 抑制瞬态尖峰，两者配合提供反接保护</td>
+</tr>
+<tr>
+  <td>输入滤波</td>
+  <td>L2 共模滤波器</td>
+  <td>减少沿电源线传播的共模干扰</td>
+</tr>
+<tr>
+  <td>降压</td>
+  <td>U3 XL4015E1、电感、续流二极管、电容</td>
+  <td>开关管周期性通断，电感储能和放能，输出电容减小纹波，得到 5 V</td>
+</tr>
+<tr>
+  <td>输出过压保护</td>
+  <td>U7 TL431、Q1 PMOS、R4、R9</td>
+  <td>分压电路监测 5 V 输出，超过设定值时关断 Q1，切断后级供电</td>
+</tr>
+</tbody>
+</table></div>
+<p>R4 为 1.69 kΩ，R9 为 1.5 kΩ。按 TL431 的典型参考电压计算，保护阈值约为 <strong>2.495 × (1 + 1.69 / 1.5) ≈ 5.31 V</strong>。这是理论动作点，实际值受器件误差影响。</p>
+<p>官方说明对外部输入下限有 7 V 和 8 V 两种表述。若要在低输入电压下使用，应先核对对应版本的原理图和稳压条件。</p>
+</article><article id="m03"><header><h3><b>03</b>隔离电源</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-3-isolated-power-supply" target="_blank" rel="noopener">原理图 ↗</a></header><p>LED1 指示底板 3.3 V 电源状态。两组隔离电源模块给 CAN、RS485、继电器和光耦等电路供电，让外部接口侧拥有独立的电源和参考地。</p>
+<p>隔离电源负责传递能量，数字隔离器或光耦负责传递信号。读图时要分清 MCU 地和隔离侧地。外部接线或测量设备把两侧地线短接后，原有隔离就会失效。</p>
+</article></section><section class="chapter"><h2>通信与扩展</h2><article id="m04"><header><h3><b>04</b>以太网</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-4-eth" target="_blank" rel="noopener">原理图 ↗</a></header><p><strong>信号路径</strong>　MCU 内部以太网 MAC ↔ RMII ↔ LAN8720A ↔ 带网络变压器的 HR911105A 网口 ↔ 网线。</p>
+<p>MAC 处理数据帧，LAN8720A 负责把数字信号与网线差分信号相互转换。MDC、MDIO 用于配置和读取 PHY 状态。选用核心板时，先确认 MCU 具备对应的以太网 MAC 和 RMII 引脚。</p>
+</article><article id="m05"><header><h3><b>05</b>CAN 与 RS485</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-5-can-rs485" target="_blank" rel="noopener">原理图 ↗</a></header><p>两种接口都用差分信号提高抗干扰能力，并通过隔离器把 MCU 侧与总线侧分开。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+  <th>项目</th>
+  <th>CAN</th>
+  <th>RS485</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>MCU 侧</td>
+  <td>CAN 控制器的 TX、RX</td>
+  <td>UART 的 TX、RX 和方向控制脚</td>
+</tr>
+<tr>
+  <td>隔离器</td>
+  <td>U18，CA-IS3722CHS</td>
+  <td>U20、U21，隔离数据与方向信号</td>
+</tr>
+<tr>
+  <td>收发器</td>
+  <td>U19，TJA1042T</td>
+  <td>U22，SP485</td>
+</tr>
+<tr>
+  <td>外部线路</td>
+  <td>CANH、CANL</td>
+  <td>A、B</td>
+</tr>
+<tr>
+  <td>方向控制</td>
+  <td>无需单独切换收发方向</td>
+  <td>方向脚下拉，默认接收。发送完成后切回接收</td>
+</tr>
+<tr>
+  <td>端口保护</td>
+  <td>CAN 专用静电保护器件</td>
+  <td>U23，SM712 瞬态保护器件</td>
+</tr>
+</tbody>
+</table></div>
+<p>板上可通过跳线接入 120 Ω 终端电阻。在线形总线中，通常只在两个物理端点配置匹配电阻。连接多个节点时，先检查总线已有的终端配置。</p>
+</article><article id="m06"><header><h3><b>06</b>TF 卡与外部扩展</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-6-ext-sdio-spi-2xuart-indep-uart" target="_blank" rel="noopener">原理图 ↗</a></header><p>U24～U29 是六个单刀双掷模拟开关，由 TF 卡座的检测信号 <code>PD3 / TF_OR_EXT_IO_SWITCH</code> 统一控制。它们把同一组 MCU 引脚切换到不同连接路径。</p>
+<ul>
+<li><strong>未插卡</strong>时，LED2 熄灭，可按核心板支持情况把对应排针配置为 SDIO、SPI3 或 UART4、UART5。</li>
+<li><strong>插卡后</strong>，LED2 亮起，该组引脚供 TF 卡使用，对应排针断开。软件无法通过 PCA9555 强制改回。</li>
+</ul>
+</article></section><section class="chapter"><h2>存储、音频与传感器</h2><article id="m07"><header><h3><b>07</b>SPI 存储和运动检测</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-7-spi-device" target="_blank" rel="noopener">原理图 ↗</a></header><p>多个 SPI 器件共用 SCK、MOSI、MISO，通过各自的 CS 片选信号决定谁响应。</p>
+<ul>
+<li><strong>U30 W25Q128</strong> 是 128 Mbit，即 16 MB 的外部 Flash，适合保存字库、图片和固件。需要改写已有数据时，要考虑按扇区擦除。</li>
+<li><strong>U32 ICM-42688-P</strong> 集成三轴加速度计和三轴陀螺仪，输出加速度和角速度。结合算法可估计姿态。</li>
+</ul>
+<p>SPI2 与 I2S2 音频通道共用部分引脚。切换用途时，硬件开关与 MCU 外设配置都要同步修改。</p>
+</article><article id="m08"><header><h3><b>08</b>音频编解码</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-8-audio" target="_blank" rel="noopener">原理图 ↗</a></header><p>ES8388 把麦克风的模拟信号转为数字采样，也把数字音频还原为模拟信号。I2C1 负责写入音量、采样率和通道配置，I2S2 负责传输连续的音频数据。</p>
+<ul>
+<li><strong>录音</strong>　麦克风 → ES8388 放大与模数转换 → I2S2 → MCU。</li>
+<li><strong>播放</strong>　MCU → I2S2 → ES8388 数模转换 → 耳机或后级功放。</li>
+</ul>
+<p>耳机接口容易接触人体静电，信号线上加有 TVS 保护器件。</p>
+</article><article id="m09"><header><h3><b>09</b>双声道功率放大</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-9-power-amp" target="_blank" rel="noopener">原理图 ↗</a></header><p>ES8388 的第二组左右声道输出分别接入两颗 HT6872 D 类功放。功放提高带负载能力，驱动外接扬声器。板上提供 MX1.25 接口和焊接位置，方便接入左右两只喇叭。</p>
+</article><article id="m10"><header><h3><b>10</b>I2C 外设与总线中继</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-10-i2c-device" target="_blank" rel="noopener">原理图 ↗</a></header><p>SCL 提供时钟，SDA 传输数据。多个器件接到同一组线上，MCU 用设备地址选择通信对象。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+  <th>器件</th>
+  <th>测量或保存什么</th>
+  <th>典型用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>U40 AT24C02C</td>
+  <td>256 字节掉电保持数据</td>
+  <td>保存校准值、菜单设置等小量参数</td>
+</tr>
+<tr>
+  <td>U41 SD3078</td>
+  <td>日期与时间</td>
+  <td>装好备用电池后，主电源断开仍可走时</td>
+</tr>
+<tr>
+  <td>U42 INA226</td>
+  <td>总线电压和采样电阻压降</td>
+  <td>根据电阻压降计算电流，再结合电压得到功率</td>
+</tr>
+<tr>
+  <td>U43 AHT20-F</td>
+  <td>环境温度和相对湿度</td>
+  <td>环境监测与显示</td>
+</tr>
+</tbody>
+</table></div>
+<p>板面积大、挂接器件多，会增大总线电容，使信号上升变慢。官方在 V1.1 版加入 U77、U78 两颗 PCA9517 中继器，将负载分段，改善上升沿。</p>
+</article><article id="m11"><header><h3><b>11</b>GPIO 扩展</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-11-i2c-gpio-exp" target="_blank" rel="noopener">原理图 ↗</a></header><p>PCA9555PW 通过 I2C 扩展 16 个数字端口。P0 组的 8 路参与功能选择，P1 组的 8 路控制白色 LED。程序可以改写 P0 组来切换外设，因此排查引脚冲突时还要检查软件对扩展芯片的配置。</p>
+</article></section><section class="chapter"><h2>电机驱动与位置反馈</h2><article id="m12"><header><h3><b>12</b>板载步进驱动</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-12-int-step-motor-drive" target="_blank" rel="noopener">原理图 ↗</a></header><p>U47 TMC2209 控制两相绕组电流。MCU 用 STEP 发脉冲、DIR 定方向、ENN 控制使能，ENN 低电平有效。SW7 的第 8 位通过 U48～U50 选择板载驱动或外部驱动接口。</p>
+<p>SW3 的 MS1、MS2 设置细分，SPREAD 选择驱动模式。以步距角 1.8° 的电机和默认 8 细分为例，每圈需要 <code>360 ÷ 1.8 × 8 = 1600</code> 个脉冲。输入 1600 Hz 时，理论转速为 60 转/分。若电机失步，实际位置会偏离脉冲计数推算的位置。</p>
+</article><article id="m13"><header><h3><b>13</b>外部步进驱动接口</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-13-ext-step-motor-connector" target="_blank" rel="noopener">原理图 ↗</a></header><p>MCU 的 STEP、DIR、ENN 经过光耦传给外部驱动器，电机绕组接在外部驱动器上。STEP 变化快，使用高速光耦 U51 TLP2362 保留脉冲时序。方向与使能信号变化较慢，由 U52、U53 两颗 EL357N 隔离。</p>
+</article><article id="m14"><header><h3><b>14</b>两路直流电机驱动</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-14-dc-motor-drive" target="_blank" rel="noopener">原理图 ↗</a></header><p>U54 和 U55 各用一颗 AT8236 驱动一路电机。内部 H 桥改变绕组电流方向来控制正反转，PWM 占空比改变平均驱动电压。两路 ISEN 脚各有 150 mΩ 电阻，用于设定电流限制。</p>
+<p>相同占空比下，负载变化也会改变转速。要维持目标转速，需要结合下一页的编码器反馈。</p>
+</article><article id="m15"><header><h3><b>15</b>编码器反馈</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-15-encoder" target="_blank" rel="noopener">原理图 ↗</a></header><p>板上提供三个编码器接口，并在直接连接 MCU 的信号线上加了静电保护。A、B 两相的先后顺序表示转向，累计计数反映相对位移，固定时间内的计数变化可换算成转速。</p>
+<p><strong>闭环调速示例</strong>　MCU 比较目标转速与编码器测得的实际转速，计算误差后调整 PWM，再读取下一次反馈。换算转速时，每圈计数要包含实际采用的倍频方式。测减速箱输出轴时还要计入减速比。</p>
+</article></section><section class="chapter"><h2>灯光、采集与人机交互</h2><article id="m16"><header><h3><b>16</b>可编程彩灯</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-16-ws2812" target="_blank" rel="noopener">原理图 ↗</a></header><p>三颗 WS2812 串联传输颜色数据，MCU 用一根信号线就能分别控制每颗灯的红、绿、蓝亮度。SN74LVC1T45 把 3.3 V 数据电平转换到 5 V，增加高电平识别裕量。SW7 第 7 位选择板载灯珠或外接灯条。</p>
+</article><article id="m17"><header><h3><b>17</b>蜂鸣器、电位器、舵机与温度接口</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-17-beep-adc-servo-ds18b20" target="_blank" rel="noopener">原理图 ↗</a></header><div class="wrap"><table>
+<thead>
+<tr>
+  <th>外设</th>
+  <th>电路如何工作</th>
+  <th>可做的实验</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>有源、无源蜂鸣器</td>
+  <td>共用一个 IO，由三极管驱动，续流二极管抑制关断尖峰。有源型控制通断，无源型用方波控制音调</td>
+  <td>报警与音阶播放</td>
+</tr>
+<tr>
+  <td>R123 电位器</td>
+  <td>10 kΩ 电位器分压，旋钮位置改变 ADC 输入电压</td>
+  <td>让旋钮调节 LED 亮度</td>
+</tr>
+<tr>
+  <td>两路舵机接口</td>
+  <td>提供 5 V 供电，三极管电路转换控制电平，用脉宽指定目标位置</td>
+  <td>控制舵机角度，脉宽范围按具体型号设置</td>
+</tr>
+<tr>
+  <td>U70 外设座</td>
+  <td>可接 DS18B20 或 DHT11，按各自通信时序读数</td>
+  <td>数字温度或温湿度采集</td>
+</tr>
+</tbody>
+</table></div>
+<p>以 12 位 ADC、3.3 V 参考电压为例，输入 1.65 V 时，理想读数约为 <code>1.65 ÷ 3.3 × 4095 ≈ 2048</code>。</p>
+</article><article id="m18"><header><h3><b>18</b>称重采集</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-18-hx711" target="_blank" rel="noopener">原理图 ↗</a></header><p>称重传感器受力后，电阻电桥产生微小的差分电压。HX711 放大信号并进行 24 位模数转换。MCU 读出原始计数，再通过去皮和已知砝码标定换算重量。</p>
+<p>HX711 采用 5 V 供电，MCU 采用 3.3 V 电平，U71、U73 分别处理两个方向的信号。时钟 <code>PD_SCK</code> 从 MCU 发往 HX711，数据 <code>DOUT</code> 从 HX711 返回 MCU。此接口和部分外部 ADC 排针共用引脚。</p>
+</article><article id="m19"><header><h3><b>19</b>按键、旋钮、显示与继电器</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-19-led-key-ec11-relay-lcd" target="_blank" rel="noopener">原理图 ↗</a></header><ul>
+<li><strong>按键与旋钮</strong>　SW5、SW6 是独立按键，按下 EC11 触发第三个按键。旋转时读取 A、B 相即可判断方向和步数，适合用来浏览菜单、按下确认。</li>
+<li><strong>LED 与 LCD</strong>　FPC 接口可连接配套 2.0 英寸屏幕。LED16 与背光共用 GPIO，使用屏幕时可拔下 JUMP13 短接帽，使 LED16 脱离该控制线。</li>
+<li><strong>继电器</strong>　控制信号经过 EL357N 光耦，再由驱动电路控制线圈。线圈使用隔离电源。未吸合时公共端 COM 与常闭端 NC 相通，吸合后 COM 与常开端 NO 相通。按官方要求，实验负载仅限 <strong>36 V 以下直流电</strong>。</li>
+</ul>
+</article></section><section class="chapter"><h2>功能选择与排查</h2><article id="m20"><header><h3><b>20</b>功能选择</h3><a class="ref" href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-3-20-function-selection" target="_blank" rel="noopener">原理图 ↗</a></header><p>SW7 是八路拨码开关。它改变模拟开关的控制电平，使同一组 MCU 引脚接到不同外设。PCA9555PW 可以通过软件接管这些选择。TF 卡检测则由卡座独立控制。</p>
+</article></section>
+<section id="switches" class="extra"><h2>SW7 八位拨码速查</h2><div class="wrap"><table>
+<thead>
+<tr>
+  <th>拨码位</th>
+  <th>OFF（默认）</th>
+  <th>ON</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1</td>
+  <td>功放静音</td>
+  <td>功放开启</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>HX711 称重</td>
+  <td>外部 ADC 输入</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>SPI2 · Flash / IMU</td>
+  <td>I2S2 · ES8388 音频</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td>有源蜂鸣器</td>
+  <td>无源蜂鸣器</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td>两路舵机</td>
+  <td>直流电机 2</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td>EC11 旋钮</td>
+  <td>直流电机编码器 2</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td>板载 RGB 灯</td>
+  <td>外接灯条</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td>板载 TMC2209</td>
+  <td>外部步进驱动器</td>
+</tr>
+</tbody>
+</table></div>
+<p>配置前请确认程序是否通过 PCA9555 接管了拨码选择。TF 卡插入检测独立于 SW7。详见<a href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-1-3-%E8%B5%84%E6%BA%90%E5%86%B2%E7%AA%81%E5%AF%B9%E7%85%A7%E8%A1%A8">官方资源冲突对照表</a>。</p>
+</section><section id="trouble" class="extra"><h2>引脚复用与排查速查表</h2><div class="wrap"><table>
+<thead>
+<tr>
+  <th>遇到的现象</th>
+  <th>共用的资源</th>
+  <th>优先检查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>开启音频后读不到 Flash 或六轴传感器</td>
+  <td>SPI2 与 I2S2</td>
+  <td>确认模拟开关选通目标通道，MCU 同步切换到相应外设模式</td>
+</tr>
+<tr>
+  <td>插卡后扩展串口或 SPI3 不工作</td>
+  <td>TF 卡与外部排针</td>
+  <td>看 LED2 和 PD3。LED2 亮时对应排针已断开</td>
+</tr>
+<tr>
+  <td>步进电机有脉冲却不转</td>
+  <td>板载驱动与外部驱动</td>
+  <td>核对 SW7 第 8 位、软件选择、ENN 电平和电机供电</td>
+</tr>
+<tr>
+  <td>外接灯条或板载彩灯无响应</td>
+  <td>两路 WS2812 数据路径</td>
+  <td>核对 SW7 第 7 位和软件选择</td>
+</tr>
+<tr>
+  <td>启用称重后外部 ADC 读数异常</td>
+  <td>HX711 与外部 ADC 排针</td>
+  <td>确认当前只启用目标功能，检查对应引脚模式</td>
+</tr>
+<tr>
+  <td>调屏幕背光时 LED 同步变化</td>
+  <td>LCD 背光与 LED16</td>
+  <td>检查 JUMP13 短接帽</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>建议排查顺序</strong>　先确认供电和接口选择，再检查拨码、跳线及 PCA9555 的输出状态，最后检查 MCU 引脚模式、时钟和通信时序。若涉及 TF 卡，先看卡座检测状态。</p>
+</section><section id="sources" class="extra"><h2>官方资料</h2><ul>
+<li><a href="https://oshwhub.com/li-chuang-kai-fa-ban/tian-kong-xing-zhu-ji-xue-xi-ban">开源硬件工程</a> · 查原理图、元件位号与实际网络连接</li>
+<li><a href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html">筑基学习板硬件说明</a> · 第 3.3 节逐页介绍原理图，第 3.4 节介绍供电</li>
+<li><a href="https://wiki.lckfb.com/zh-hans/web-tool/fdb-pinout/introduce.html">引脚分配与资源冲突说明</a> · 查拨码开关与各组复用关系</li>
+<li><a href="https://wiki.lckfb.com/zh-hans/fdb/skystar.html">天空星核心板说明</a> · 核对核心板型号与可用外设</li>
+</ul>
+</section>
+</div></div></main>
+<footer><div class="limit">Oakley-gif · 个人学习笔记<a href="#top">返回顶部 ↑</a></div></footer>
+</body></html>
