@@ -4,7 +4,7 @@ const input = find('input');
 const result = find('#result');
 const menu = find('#menu');
 const pages = all('article');
-const links = all('#toc a');
+const links = all('#toc details a');
 const normalize = text => text.toLowerCase().replace(/[\s-]/g, '');
 const texts = pages.map((p,i) => normalize(p.textContent + links[i].textContent));
 
@@ -15,7 +15,7 @@ function setMenu(show) {
 
 function highlight() {
   const current = pages.filter(p => !p.hidden && p.getBoundingClientRect().top < 130).pop();
-  const after = find('#switches').getBoundingClientRect().top < 130;
+  const after = find('#study').getBoundingClientRect().top < 130;
   links.forEach(link => {
     const active = !after && link.hash === '#' + current?.id;
     if (!active) link.removeAttribute('aria-current');
@@ -41,7 +41,7 @@ function filter() {
     group.hidden = !group.querySelector(':scope > article:not([hidden]),:scope > a:not([hidden])');
     if (query && !group.hidden && group.tagName === 'DETAILS') group.open = true;
   });
-  find('.intro').hidden = Boolean(query);
+  all('.intro,#study,#sources').forEach(el => el.hidden = Boolean(query));
   result.hidden = !query;
   result.querySelector('span').textContent = count ? '找到 ' + count + ' 个相关模块' : '没有找到，试试器件型号或功能名。';
   setMenu(false);
@@ -51,7 +51,11 @@ function filter() {
 
 function resetSearch() { input.value=''; filter(); }
 menu.onclick = () => setMenu(menu.getAttribute('aria-expanded') !== 'true');
-links.forEach(a => a.addEventListener('click', () => setMenu(false)));
+all('a[href^="#"]').forEach(a => a.addEventListener('click', () => {
+  const target = document.getElementById(a.hash.slice(1));
+  if (target?.closest('[hidden]')) resetSearch();
+  setMenu(false);
+}));
 input.addEventListener('input',filter);
 result.querySelector('button').onclick = () => { resetSearch(); input.focus({preventScroll:true}); };
 document.addEventListener('keydown',event => {
@@ -65,7 +69,7 @@ find('nav a').addEventListener('click', resetSearch);
 find('footer a').addEventListener('click', resetSearch);
 window.addEventListener('hashchange', () => {
   const target = document.getElementById(location.hash.slice(1));
-  if (target?.hidden) {resetSearch(); target.scrollIntoView();}
+  if (target?.closest('[hidden]')) {resetSearch(); target.scrollIntoView();}
 });
 window.addEventListener('scroll',highlight,{passive:true});
 highlight();

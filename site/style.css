@@ -81,3 +81,23 @@ footer{margin-top:38px;border-top:1px solid var(--line);padding:20px 0}
   h1,h2,h3{break-after:avoid}
   tr,pre{break-inside:avoid}
 }
+#toc .booklink{font-weight:600;color:var(--ink);padding:0;margin:0 0 12px}
+#toc details a small::before{content:"P";font-size:11px;color:var(--muted)}
+#toc details a small{flex:none}
+article h2{margin-bottom:5px}
+article h2+p{font-size:14px;line-height:1.6}
+article h3,.intro h3,#study h3{margin:26px 0 12px}
+pre{overflow-x:auto;white-space:pre;line-height:1.7;font-family:Consolas,"Sarasa Mono SC","Microsoft YaHei",monospace;font-size:14px}
+article p a{overflow-wrap:anywhere}
+#architecture .wrap:nth-of-type(2) td:first-child,#m20 .wrap:nth-of-type(2) td:first-child{width:13%}
+#study table{min-width:535px}
+#study td:first-child{width:9%}
+#study td:nth-child(3){width:18%}
+#study td:nth-child(2){width:33%}
+@media(max-width:520px){
+pre{font-size:12px;padding:10px}
+#m10 table:first-child td:first-child{width:30%}
+#architecture .wrap:nth-of-type(2) table{min-width:350px}
+#toc details a small{font-size:13px}
+article h2+p{font-size:13px}
+}
