@@ -13,7 +13,7 @@ function filter() {
     if (hit) count++;
   });
   all('details, .chapter').forEach(group => {
-    group.hidden = !group.querySelector('article:not([hidden]),a:not([hidden])');
+    group.hidden = !group.querySelector(':scope > article:not([hidden]), :scope > a:not([hidden])');
     if(query && !group.hidden && group.tagName === 'DETAILS') group.open = true;
   });
   result.hidden = !query;
