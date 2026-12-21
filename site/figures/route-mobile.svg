@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="348" height="325" viewBox="0 0 348 325" role="img" aria-labelledby="title"><title id="title">SPI2 和 I2S2 共用信号。单片机选择外设功能，底板的模拟开关选择连接目标。</title>
+<defs>
+<marker id="a" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10L2.5 5Z" fill="#486a7a"/></marker>
+<marker id="p" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10L2.5 5Z" fill="#85602f"/></marker>
+</defs><rect width="100%" height="100%" fill="white"/><g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<rect x="4" y="5" width="340" height="56" rx="6" stroke="#385e72" stroke-width="1.25" fill="#eaf1f5"/>
+<text x="174.0" y="38.44" font-size="16" font-weight="600" text-anchor="middle" fill="#385e72">核心板引脚选择 SPI2 或 I2S2</text>
+<path d="M86 63V99" fill="none" stroke="#486a7a" stroke-width="1.8" stroke-linejoin="round" marker-start="url(#a)"  marker-end="url(#a)"/>
+<rect x="4" y="101" width="160" height="64" rx="6" stroke="#adbbc2" stroke-width="1.25" fill="#fcfdfd"/>
+<text x="84.0" y="126.44" font-size="16" font-weight="600" text-anchor="middle" fill="#202e37">模拟开关</text>
+<text x="84.0" y="150.0" font-size="14" font-weight="400" text-anchor="middle" fill="#475b66">切换数据通道</text>
+<rect x="211" y="101" width="133" height="64" rx="6" stroke="#adbbc2" stroke-width="1.25" fill="#fcfdfd"/>
+<text x="277.5" y="126.1" font-size="15" font-weight="600" text-anchor="middle" fill="#202e37">功能选择线</text>
+<text x="277.5" y="150.0" font-size="13" font-weight="400" text-anchor="middle" fill="#475b66">SW7 或 PCA9555</text>
+<path d="M210 133H166" fill="none" stroke="#486a7a" stroke-width="1.8" stroke-linejoin="round"  stroke-dasharray="6 4" marker-end="url(#a)"/>
+<path d="M84 167V242" fill="none" stroke="#486a7a" stroke-width="1.8" stroke-linejoin="round" marker-start="url(#a)"  marker-end="url(#a)"/>
+<path d="M125 167V192H261V242" fill="none" stroke="#486a7a" stroke-width="1.8" stroke-linejoin="round" marker-start="url(#a)"  marker-end="url(#a)"/>
+<text x="41" y="225" font-size="14" font-weight="600" text-anchor="middle" fill="#385e72">OFF</text>
+<text x="305" y="225" font-size="14" font-weight="600" text-anchor="middle" fill="#385e72">ON</text>
+<rect x="4" y="244" width="160" height="75" rx="6" stroke="#adbbc2" stroke-width="1.25" fill="#fcfdfd"/>
+<text x="84.0" y="274.6" font-size="15" font-weight="600" text-anchor="middle" fill="#202e37">SPI2 数据</text>
+<text x="84.0" y="298.5" font-size="13" font-weight="400" text-anchor="middle" fill="#475b66">Flash、六轴传感器</text>
+<rect x="180" y="244" width="164" height="75" rx="6" stroke="#adbbc2" stroke-width="1.25" fill="#fcfdfd"/>
+<text x="262.0" y="274.6" font-size="15" font-weight="600" text-anchor="middle" fill="#202e37">I2S2 音频</text>
+<text x="262.0" y="298.5" font-size="13" font-weight="400" text-anchor="middle" fill="#475b66">ES8388 编解码器</text>
+</g></svg>

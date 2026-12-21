@@ -89,7 +89,7 @@ article h2+p{font-size:14px;line-height:1.6}
 article h3,.intro h3,#study h3{margin:26px 0 12px}
 pre{overflow-x:auto;white-space:pre;line-height:1.7;font-family:Consolas,"Sarasa Mono SC","Microsoft YaHei",monospace;font-size:14px}
 article p a{overflow-wrap:anywhere}
-#architecture .wrap:nth-of-type(2) td:first-child,#m20 .wrap:nth-of-type(2) td:first-child{width:13%}
+#directory+p+.wrap td:first-child,#m20 .wrap:nth-of-type(2) td:first-child{width:13%}
 #study table{min-width:535px}
 #study td:first-child{width:9%}
 #study td:nth-child(3){width:18%}
@@ -97,7 +97,19 @@ article p a{overflow-wrap:anywhere}
 @media(max-width:520px){
 pre{font-size:12px;padding:10px}
 #m10 table:first-child td:first-child{width:30%}
-#architecture .wrap:nth-of-type(2) table{min-width:350px}
+#architecture table{min-width:330px}
 #toc details a small{font-size:13px}
 article h2+p{font-size:13px}
+}
+#toc .intro-links a small::before{content:none}
+#architecture figure{margin:22px auto 26px;break-inside:avoid}
+#architecture figure img{display:block;width:100%;height:auto;cursor:zoom-in}
+#architecture figcaption{font-size:14px;line-height:1.75;color:var(--muted);margin:12px 0 0}
+#architecture figcaption strong{color:var(--ink);font-weight:600}
+#architecture figcaption a{white-space:nowrap}
+.meta{word-spacing:normal}
+@media(max-width:600px),(min-width:831px) and (max-width:995px){
+  #architecture figure img{max-width:395px;margin:auto}
+  #architecture figcaption{font-size:13px}
+  #architecture td:first-child{width:25%}
 }

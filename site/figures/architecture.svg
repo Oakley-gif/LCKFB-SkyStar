@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="744" height="424" viewBox="0 0 744 424" role="img" aria-labelledby="title"><title id="title">整板功能框图。输入和反馈送入核心板，控制信号送往输出与驱动，通信和存储双向传输。</title>
+<defs>
+<marker id="a" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10L2.5 5Z" fill="#486a7a"/></marker>
+<marker id="p" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10L2.5 5Z" fill="#85602f"/></marker>
+</defs><rect width="100%" height="100%" fill="white"/><g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<text x="107" y="24" font-size="16" font-weight="600" text-anchor="middle" fill="#475b66">输入与反馈</text>
+<text x="372" y="24" font-size="16" font-weight="600" text-anchor="middle" fill="#475b66">处理与控制</text>
+<text x="637" y="24" font-size="16" font-weight="600" text-anchor="middle" fill="#475b66">输出与执行</text>
+<rect x="264" y="41" width="216" height="246" rx="6" stroke="#385e72" stroke-width="1.25" fill="#eaf1f5"/>
+<text x="372" y="81" font-size="21" font-weight="600" text-anchor="middle" fill="#385e72">天空星核心板</text>
+<text x="372" y="111" font-size="17" font-weight="600" text-anchor="middle" fill="#385e72">单片机 MCU</text>
+<path d="M284 134h176" stroke="#b4c7cf"/>
+<text x="372" y="168" font-size="16" font-weight="400" text-anchor="middle" fill="#202e37">读入电压和脉冲</text>
+<text x="372" y="200" font-size="16" font-weight="400" text-anchor="middle" fill="#202e37">执行程序、计算结果</text>
+<text x="372" y="232" font-size="16" font-weight="400" text-anchor="middle" fill="#202e37">输出控制信号</text>
+<rect x="3" y="41" width="208" height="68" rx="6" stroke="#adbbc2" stroke-width="1.25" fill="#fcfdfd"/>
+<text x="107.0" y="68.78" font-size="17" font-weight="600" text-anchor="middle" fill="#202e37">按键与电位器</text>
+<text x="107.0" y="92.0" font-size="15" font-weight="400" text-anchor="middle" fill="#475b66">开关状态、模拟电压</text>
+<rect x="533" y="41" width="208" height="68" rx="6" stroke="#adbbc2" stroke-width="1.25" fill="#fcfdfd"/>
+<text x="637.0" y="68.78" font-size="17" font-weight="600" text-anchor="middle" fill="#202e37">显示与指示</text>
+<text x="637.0" y="92.0" font-size="15" font-weight="400" text-anchor="middle" fill="#475b66">LCD、LED、彩灯</text>
+<path d="M212 75H262" fill="none" stroke="#486a7a" stroke-width="1.8" stroke-linejoin="round"   marker-end="url(#a)"/>
+<path d="M481 75H531" fill="none" stroke="#486a7a" stroke-width="1.8" stroke-linejoin="round"   marker-end="url(#a)"/>
+<rect x="3" y="130" width="208" height="68" rx="6" stroke="#adbbc2" stroke-width="1.25" fill="#fcfdfd"/>
+<text x="107.0" y="157.78" font-size="17" font-weight="600" text-anchor="middle" fill="#202e37">环境与运动传感器</text>
+<text x="107.0" y="181.0" font-size="15" font-weight="400" text-anchor="middle" fill="#475b66">温湿度、加速度</text>
+<rect x="533" y="130" width="208" height="68" rx="6" stroke="#adbbc2" stroke-width="1.25" fill="#fcfdfd"/>
+<text x="637.0" y="157.78" font-size="17" font-weight="600" text-anchor="middle" fill="#202e37">电机与继电器</text>
+<text x="637.0" y="181.0" font-size="15" font-weight="400" text-anchor="middle" fill="#475b66">先经过驱动电路</text>
+<path d="M212 164H262" fill="none" stroke="#486a7a" stroke-width="1.8" stroke-linejoin="round"   marker-end="url(#a)"/>
+<path d="M481 164H531" fill="none" stroke="#486a7a" stroke-width="1.8" stroke-linejoin="round"   marker-end="url(#a)"/>
+<rect x="3" y="219" width="208" height="68" rx="6" stroke="#adbbc2" stroke-width="1.25" fill="#fcfdfd"/>
+<text x="107.0" y="246.77999999999997" font-size="17" font-weight="600" text-anchor="middle" fill="#202e37">电机编码器</text>
+<text x="107.0" y="270.0" font-size="15" font-weight="400" text-anchor="middle" fill="#475b66">转速和方向反馈</text>
+<rect x="533" y="219" width="208" height="68" rx="6" stroke="#adbbc2" stroke-width="1.25" fill="#fcfdfd"/>
+<text x="637.0" y="246.77999999999997" font-size="17" font-weight="600" text-anchor="middle" fill="#202e37">声音输出</text>
+<text x="637.0" y="270.0" font-size="15" font-weight="400" text-anchor="middle" fill="#475b66">编解码器、功放、喇叭</text>
+<path d="M212 253H262" fill="none" stroke="#486a7a" stroke-width="1.8" stroke-linejoin="round"   marker-end="url(#a)"/>
+<path d="M481 253H531" fill="none" stroke="#486a7a" stroke-width="1.8" stroke-linejoin="round"   marker-end="url(#a)"/>
+<path d="M315 289V317H180V346" fill="none" stroke="#486a7a" stroke-width="1.8" stroke-linejoin="round" marker-start="url(#a)"  marker-end="url(#a)"/>
+<path d="M429 289V317H564V346" fill="none" stroke="#486a7a" stroke-width="1.8" stroke-linejoin="round" marker-start="url(#a)"  marker-end="url(#a)"/>
+<rect x="12" y="348" width="336" height="69" rx="6" stroke="#adbbc2" stroke-width="1.25" fill="#fcfdfd"/>
+<text x="180.0" y="376.28" font-size="17" font-weight="600" text-anchor="middle" fill="#202e37">存储与读写</text>
+<text x="180.0" y="399.5" font-size="15" font-weight="400" text-anchor="middle" fill="#475b66">Flash、EEPROM、TF 卡</text>
+<rect x="396" y="348" width="336" height="69" rx="6" stroke="#adbbc2" stroke-width="1.25" fill="#fcfdfd"/>
+<text x="564.0" y="376.28" font-size="17" font-weight="600" text-anchor="middle" fill="#202e37">对外通信</text>
+<text x="564.0" y="399.5" font-size="15" font-weight="400" text-anchor="middle" fill="#475b66">以太网、CAN、RS485</text>
+</g></svg>

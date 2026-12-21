@@ -4,9 +4,13 @@
 
 这份笔记用来学习天空星的硬件设计。先看整板架构，再按照筑基学习板的 20 页原理图，逐个讲清楚每个模块的功能、主要器件、信号路径和工作原理。
 
-如果你刚开始读原理图，建议先看[整板框图](https://oakley-gif.github.io/LCKFB-SkyStar/#architecture)，再从电源入口往后追。读到第 02 页的 R3 时，顺手翻到第 10 页找 INA226。你会看到，电源线上的一只小电阻，正好给电流检测电路提供了需要测量的压差。
+## 一、先看整板
 
-## 按原理图阅读
+![从输入、单片机到输出与反馈的整板功能图](site/figures/architecture.svg)
+
+第一次接触这块板，建议先用[整板功能图](https://oakley-gif.github.io/LCKFB-SkyStar/#overview)认清每部分的分工，再看[电源分支](https://oakley-gif.github.io/LCKFB-SkyStar/#power-map)和[引脚复用](https://oakley-gif.github.io/LCKFB-SkyStar/#routing)。最后用[旋钮调速实验](https://oakley-gif.github.io/LCKFB-SkyStar/#motor-loop)把输入、控制、驱动和反馈连起来读。
+
+## 二、按原理图阅读
 
 | 图页 | 学习内容 |
 |---|---|

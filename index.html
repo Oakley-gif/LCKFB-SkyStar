@@ -5,15 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="按立创天空星筑基学习板 20 页原理图讲解硬件架构、器件选型、电路原理、参数计算与实验。">
 <title>立创天空星筑基学习板电路设计详解</title>
-<link rel="stylesheet" href="site/style.css?v=4">
-<script src="site/app.js?v=4" defer></script>
+<link rel="stylesheet" href="site/style.css?v=5">
+<script src="site/app.js?v=5" defer></script>
 </head>
 <body id="top">
 <header><nav class="limit"><a href="#top">天空星硬件笔记</a><a href="#switches">拨码表</a><a href="#study">学习顺序</a><a href="#sources">资料</a><a href="https://github.com/Oakley-gif/LCKFB-SkyStar">GitHub ↗</a></nav></header>
 <main class="limit" id="modules">
 <aside>
 <div class="tools"><button id="menu" aria-expanded="false" aria-controls="toc">展开目录</button><input type="search" aria-label="搜索模块或器件" placeholder="搜索模块或器件"></div>
-<div id="toc"><a class="booklink" href="#architecture">一、整板架构</a>
+<div id="toc"><details class="intro-links" open><summary>一、整板架构</summary>
+<a href="#overview"><small>1.1</small>整板功能图</a>
+<a href="#boards"><small>1.2</small>核心板和底板</a>
+<a href="#power-map"><small>1.3</small>供电分支</a>
+<a href="#signal-types"><small>1.4</small>输入与输出</a>
+<a href="#interfaces"><small>1.5</small>通信接口</a>
+<a href="#routing"><small>1.6</small>引脚复用</a>
+<a href="#motor-loop"><small>1.7</small>电机闭环示例</a>
+<a href="#reading-guide"><small>1.8</small>读图顺序</a>
+<a href="#directory"><small>1.9</small>20 页图纸目录</a>
+</details>
 <details open><summary>供电与核心板</summary>
 <a href="#m01"><small>01</small>核心板连接</a>
 <a href="#m02"><small>02</small>主电源与保护</a>
@@ -50,58 +60,174 @@
 </aside>
 <div class="reading">
 <div class="intro"><h1>立创天空星筑基学习板电路设计详解</h1>
-<div class="meta"><a href="#directory">20 页原理图目录</a> · <a download href="电路设计/立创天空星筑基学习板电路设计总结.md">下载 Markdown</a></div>
+<div class="meta"><a href="#overview">整板功能图</a> · <a href="#directory">20 页原理图目录</a> · <a download href="电路设计/立创天空星筑基学习板电路设计总结.md">下载 Markdown</a></div>
 <p>天空星筑基学习板采用“核心板 + 功能底板”的结构。核心板上的单片机负责运行程序，底板负责供电、采集信号、连接外设和驱动负载。</p>
 <p>如果你刚开始学硬件，我建议把板子放在手边，旁边打开原理图。读每一页时，先看看这部分电路用来做什么，再找电从哪里来、信号经过哪些器件、最后送到哪里。等这些都理顺了，再去琢磨旁边的电阻和电容，往往就能看出设计者为什么这样接。</p>
-<p>下面按官方 20 页原理图的顺序讲。文中的框图只画主要连接和信号方向，实际接线以手上板卡对应版本的原理图为准。</p>
+<p>第一章先带你看懂整板，第二章起按官方 20 页原理图逐页讲解。文中的框图只画主要连接和信号方向，实际接线以手上板卡对应版本的原理图为准。</p>
 
 <section id="architecture"><h2>一、整板架构</h2>
-<h3>1.1 整体硬件框图</h3>
-<p>先从单片机的角度看整块板。图中的箭头表示信息或电能的方向。先看哪些信号送到核心板，再看单片机发出的信号去了哪里。</p>
-<pre><code class="language-text">供电    USB 或外部电源 → 供电与保护电路
-                         ↓
-                   核心板及各个外设
-
-输入    按键、旋钮、传感器 → 单片机
-反馈    电机编码器 → 单片机
-输出    单片机 → 显示屏、指示灯
-驱动    单片机 → 驱动电路 → 电机、继电器
-音频    麦克风 → 编解码器 ↔ 单片机
-                编解码器 → 功放 → 喇叭
-存储    单片机 ↔ Flash、EEPROM、TF 卡
-通信    单片机 ↔ 以太网、CAN、RS485
-</code></pre>
-<p>用一个调光实验把这个框图串起来。转动电位器，滑动端电压跟着变。单片机用模数转换器（ADC）把电压读成数字，再根据这个数字调整灯在每个周期里点亮的时间比例（PWM 调光），LED 亮度就变了。沿这条路径，你一次就能看到输入、处理和输出三个部分。</p>
-<h3>1.2 核心板与底板的分工</h3>
+<h3 id="overview">1.1 先认识整块板</h3>
+<p>把天空星放到桌上，我会先带你看三个地方。第一处是插在底板上的核心板，找到那颗负责运行程序的单片机。第二处是电源入口，认清核心板上的 USB 接口、底板上的圆孔插座和接线端子。第三处是底板上的八位拨码开关 SW7，后面很多外设能不能用，都和它有关系。</p>
+<p>先看下面这张图。把单片机放在中间，沿箭头读一遍，想想它能收到什么信息、能控制哪些东西，又能和谁交换数据。</p>
+<figure><a href="site/figures/architecture.svg" target="_blank" rel="noopener" aria-label="查看大图，整板功能与信号方向"><picture>
+<source media="(max-width: 600px), (min-width: 831px) and (max-width: 995px)" srcset="site/figures/architecture-mobile.svg">
+<img src="site/figures/architecture.svg" alt="图 1-1　整板功能与信号方向"></picture></a>
+<figcaption><strong>图 1-1　整板功能与信号方向</strong>　<a href="site/figures/architecture.svg" target="_blank" rel="noopener">查看大图 ↗</a><br>单箭头表示主要信息流向，双箭头表示双向交换。图中按功能分组，不代表元件在板上的位置。</figcaption></figure>
+<p>我建议第一遍只看三条路线。</p>
+<ul>
+<li><strong>从外面进来。</strong> 你按了一下按键，单片机读到的是引脚电平的变化。你转动电位器，电位器给出的是一个连续变化的电压。两个动作都叫输入，但接收信号的电路不一样。</li>
+<li><strong>从单片机出去。</strong> 点亮一盏小灯，只要控制它所在支路的电流。让电机转动，单片机还得把指令交给驱动器，由驱动器控制线圈里的大电流。</li>
+<li><strong>来回传递。</strong> 读温湿度时，单片机先发出测量命令，再接收结果。播放音乐时，单片机从存储器取出音频数据，送给编解码器，经过功放后才从喇叭里听到声音。</li>
+</ul>
+<p>这三条路线讲的是信息怎么走。<strong>电能还有自己的传输路径。</strong> 比如你拔掉电机的动力电源，单片机照样可以发出控制信号，但电机没有了做功所需的能量。接下来读图时，我们把信号线和供电线分开看。</p>
+<h3 id="boards">1.2 核心板、底板和外接设备怎样分工</h3>
+<p>先分清哪些东西已经装在板子上，哪些功能还得接上外部设备才能演示。拿称重来举例，板上有 HX711，真正感受重量的应变式称重传感器还要从外面接进来。</p>
 <div class="wrap"><table>
 <thead>
 <tr>
-  <th>部分</th>
-  <th>主要任务</th>
-  <th>读图时关注什么</th>
+  <th>你在实物上看到的部分</th>
+  <th>它负责什么</th>
+  <th>可以从哪里开始找</th>
 </tr>
 </thead>
 <tbody>
 <tr>
   <td>天空星核心板</td>
-  <td>运行程序，提供定时器、串口、模数转换等功能</td>
-  <td>手上的单片机支持哪些外设，具体用哪个引脚</td>
+  <td>单片机运行程序，用内部的定时器、串口和模数转换器处理信号</td>
+  <td>单片机、USB 接口、TF 卡座</td>
 </tr>
 <tr>
-  <td>筑基学习底板</td>
-  <td>将电源和信号接到各个实际器件</td>
-  <td>电源电压、信号方向、驱动能力和保护器件</td>
+  <td>H1、H2 两组排母</td>
+  <td>在两块板之间传递电源、地和引脚信号</td>
+  <td>第 01 页的同名接口，对照 PA0、PD3 等网络名</td>
 </tr>
 <tr>
-  <td>两块板之间的接口</td>
-  <td>让同一套引脚连接不同外设</td>
-  <td>排母、网络标签、模拟开关和跳线设置</td>
+  <td>底板上的外设芯片</td>
+  <td>感知环境、保存数据、转换信号或放大功率</td>
+  <td>比如 AHT20-F、W25Q128、ES8388、AT8236</td>
+</tr>
+<tr>
+  <td>底板上的对外接口</td>
+  <td>让板子接到传感器、执行器或另一台设备</td>
+  <td>找到端子后沿着信号线往回追，先看它接到了什么芯片</td>
 </tr>
 </tbody>
 </table></div>
-<p>例如，单片机里的定时器能按设定的时间间隔产生控制电机的脉冲，但真正给线圈送电的是底板上的驱动芯片。读电机电路时，控制信号和电机电流要分开追。</p>
-<h3 id="directory">1.3 原理图 20 页速查</h3>
-<p>这篇笔记的第一章介绍整板，第二章开始逐页讲解。表格最左边是官方原理图页码，点击模块名称可以直接跳到相应的讲解。</p>
+<p>这里有个特别值得分清的词，叫“外设”。单片机手册里说的串口、定时器、ADC，通常就在单片机内部。介绍开发板时说的温湿度传感器、音频芯片、电机驱动，也常叫外设，它们却在单片机外面。</p>
+<p>拿串口举例。单片机内部的串口负责按约定的速度发出一连串 0 和 1，外面的 SP485 把这些信号转换成适合在 A、B 两根线上传输的电压差。你在程序里设置波特率，配置的是前者。你在接线端子上量到的总线信号，来自后者。</p>
+<p>这也是换核心板时要核对引脚功能的原因。两块板的排针位置相同，只能说明机械上能对插。要用底板的以太网，还得确认所选单片机内部有以太网控制器，相关信号也已经接到了对应的引脚。</p>
+<h3 id="power-map">1.3 先把整板的供电看明白</h3>
+<p>读第 02 页时，先用手指沿着外部电源走到 R3。这里往后分成两路。一路把动力送到电机驱动，另一路把电压降下来，给单片机、传感器和其他低压电路使用。</p>
+<figure><a href="site/figures/power.svg" target="_blank" rel="noopener" aria-label="查看大图，外部电源和 USB 分别给谁供电"><picture>
+<source media="(max-width: 600px), (min-width: 831px) and (max-width: 995px)" srcset="site/figures/power-mobile.svg">
+<img src="site/figures/power.svg" alt="图 1-2　外部电源和 USB 分别给谁供电"></picture></a>
+<figcaption><strong>图 1-2　外部电源和 USB 分别给谁供电</strong>　<a href="site/figures/power.svg" target="_blank" rel="noopener">查看大图 ↗</a><br>沿箭头看各路电源能送到哪里。两种输入按各自供电方式分别阅读，图中省略了电源切换细节。</figcaption></figure>
+<p><strong>从 USB 这一边看。</strong> 你做按键、指示灯和温湿度采集实验时，核心板 USB 可以通过限流路径给低压电路供电。所以只插一根 USB 线，也可以用到不少底板功能。实际可带的负载还取决于 USB 电源和线缆的供电能力。</p>
+<p><strong>从外部直流输入这一边看。</strong> 底板上有两个入口，DC1 是圆孔插座，P3 是接线端子。SW1 用来选择入口。经过保护、滤波和采样之后，电机驱动能取得动力电源，XL4015E1 则把另一路降到 5 V。</p>
+<p><strong>从 5 V 往后看。</strong> 功放、彩灯和称重芯片等直接用到 5 V。三路线性稳压器把电压降到 3.3 V，分别照顾核心板、底板器件和对外扩展口。两组隔离电源还会在接口侧产生带独立参考地的电源，后面讲 CAN 和 RS485 时会再遇到它们。</p>
+<p>再回到 R3。假设外部电源正在给整板供电，这只电阻放在分支之前，电机和降压电路从这里取得的电流都会经过它。第 10 页的 INA226 测出它两端的压差，就可以算出这一路的输入电流。如果只通过 USB 给低压电路供电，电流绕开了 R3，这个读数就不能代表 USB 提供的电流。</p>
+<p><strong>你可以先想一道题。</strong> LED1 亮了，能不能说明电机驱动也已经有电？沿图往回走，LED1 指示的是底板 3.3 V 支路，电机的动力支路却在降压之前就分出去了。所以还要单独核对动力电源。这就是画供电图的用处。</p>
+<blockquote>
+<p>做普通按键和指示灯实验，可以先用核心板 USB 供电。使用板载直流或步进电机驱动时，按官方说明和电机、驱动器的额定参数选择 12 V 或 24 V 外部电源。更换接线前断开所有供电。继电器实验仅接 36 V 以下直流负载，禁止接市电。</p>
+</blockquote>
+<h3 id="signal-types">1.4 信号到了单片机，引脚怎么知道该做什么</h3>
+<p>现在暂时放下供电图。假设板子各路电压都正常，你面前有一个按键、一个旋钮和一个温湿度传感器。它们给出的信息不同，单片机接收信息的办法自然也不同。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+  <th>你想知道什么</th>
+  <th>电路给出的信号</th>
+  <th>单片机怎样读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>按键有没有按下</td>
+  <td>一根线上的高、低电平</td>
+  <td>用普通输入口 GPIO 读取当前状态</td>
+</tr>
+<tr>
+  <td>电位器转到了什么位置</td>
+  <td>随旋钮位置连续变化的电压</td>
+  <td>用模数转换器 ADC 把电压换成数字</td>
+</tr>
+<tr>
+  <td>电机转得多快、向哪边转</td>
+  <td>编码器 A、B 两路先后变化的脉冲</td>
+  <td>用定时器统计脉冲，比较两路的先后顺序</td>
+</tr>
+<tr>
+  <td>环境温度是多少</td>
+  <td>传感器按通信协议返回的数字</td>
+  <td>通过 I2C 发命令、收数据，换算成温度</td>
+</tr>
+</tbody>
+</table></div>
+<p>反过来，单片机发出的信号也有区别。控制继电器要表达的是“吸合还是释放”，控制电机转速要反复改变一段时间内的通电比例，给屏幕画一幅图却要连续发送大量像素数据。</p>
+<p>这时再去读芯片手册里的 GPIO、ADC、定时器、SPI，就有了具体的参照。<strong>先问这根线要传递什么信息，再决定用单片机里的哪个功能来处理它。</strong></p>
+<h3 id="interfaces">1.5 为什么板上有这么多种通信接口</h3>
+<p>第一次看到 SPI、I2C、I2S、CAN、RS485 这些名字，很容易把时间都花在背缩写上。建议先按“这次要和谁通信”来分。</p>
+<p><strong>第一类，和板上的芯片交换数据。</strong> 读一次温湿度，只要传很少的数据。I2C 用一根时钟线和一根数据线，让多个设备靠地址区分彼此。读图片、刷屏时，短时间里要搬运的数据多，这块板把屏幕接到 SPI1，把底板 Flash 和六轴传感器接到 SPI2。</p>
+<p><strong>第二类，连续传送声音。</strong> ES8388 一边要接收音量、采样率等设置，一边还要接收或发出连续的音频数据。前一件事由 I2C1 负责，后一件事由 I2S2 负责。所以同一颗芯片上看到两组通信线很正常。</p>
+<p><strong>第三类，把信号送出板子。</strong> 电路板上的数字信号要经过外部线缆，还得考虑距离、干扰和两台设备的地电位差。顺着 A、B 端子可以找到 RS485 收发器，顺着 CANH、CANL 可以找到 CAN 收发器，顺着网口可以找到网络变压器和 LAN8720A。它们各自负责把板内信号变成相应线路能够传输的形式。</p>
+<p>举个连续的例子。假设你想把温度显示在配套屏幕上，单片机先用 I2C1 读 AHT20-F，得到一个温度数值。程序把这个数转换成屏幕上要显示的数字和字形，再用 SPI1 把像素送给屏幕。传感器和屏幕之间没有一根专门的“温度线”，是单片机里的程序把这两个独立模块联系了起来。</p>
+<h3 id="routing">1.6 为什么有些功能不能同时用</h3>
+<p>先记住两个容易混淆的情况。多个设备<strong>共享同一条总线</strong>，可以约好谁在什么时候回答。两种不同功能<strong>复用同一组引脚</strong>，有时必须改变硬件连接，才能从一种用途切换到另一种。</p>
+<p>以底板上的 Flash、六轴传感器和音频芯片为例。先看图上方单片机做了什么，再看 SW7 第 3 位把信号接到了哪里。</p>
+<figure><a href="site/figures/route.svg" target="_blank" rel="noopener" aria-label="查看大图，SW7 第 3 位怎样切换信号"><picture>
+<source media="(max-width: 600px), (min-width: 831px) and (max-width: 995px)" srcset="site/figures/route-mobile.svg">
+<img src="site/figures/route.svg" alt="图 1-3　SW7 第 3 位怎样切换信号"></picture></a>
+<figcaption><strong>图 1-3　SW7 第 3 位怎样切换信号</strong>　<a href="site/figures/route.svg" target="_blank" rel="noopener">查看大图 ↗</a><br>实线表示数据通道，虚线表示选择信号。图上 OFF 和 ON 的含义以程序未接管时为准。</figcaption></figure>
+<ul>
+<li><strong>读 Flash，再读六轴传感器。</strong> 两颗芯片都用 SPI2。保持 SW7 第 3 位为 OFF，通过不同的片选线依次访问两颗芯片就可以了。</li>
+<li><strong>从读 Flash 改成播放音频。</strong> 这时要让单片机使用 I2S2，同时让底板的模拟开关选通音频路径。若没有软件接管，SW7 第 3 位应为 ON。只改程序或只拨开关，都可能让信号到不了目标器件。</li>
+<li><strong>想一边取音乐数据一边播放。</strong> 可以把音频文件放到核心板 TF 卡上，使用 SDIO 读卡，给 I2S2 留出音频通道。相应地，插卡后第 06 页那组扩展排针就不能同时用了。</li>
+</ul>
+<p>再补两个例外。程序可以借助 PCA9555 的 P0 口接管 SW7 的选择。TF 卡却是由卡座检测脚 PD3 自动切换的。遇到同样的“外设没反应”，要先分清到底是谁在控制这条线路。</p>
+<h3 id="motor-loop">1.7 用一个调速实验把整块板串起来</h3>
+<p>现在我们给自己一个小任务。转动电位器，给第一路直流电机设定转速。负载发生变化时，希望它还能尽量保持原来的速度。先不写代码，先从图中的电位器追到电机，再顺着虚线回到单片机。</p>
+<figure><a href="site/figures/loop.svg" target="_blank" rel="noopener" aria-label="查看大图，用旋钮设定转速，用编码器反馈转速"><picture>
+<source media="(max-width: 600px), (min-width: 831px) and (max-width: 995px)" srcset="site/figures/loop-mobile.svg">
+<img src="site/figures/loop.svg" alt="图 1-4　用旋钮设定转速，用编码器反馈转速"></picture></a>
+<figcaption><strong>图 1-4　用旋钮设定转速，用编码器反馈转速</strong>　<a href="site/figures/loop.svg" target="_blank" rel="noopener">查看大图 ↗</a><br>蓝灰实线表示信号和机械传动，棕色表示电机动力路径，虚线表示测速反馈。</figcaption></figure>
+<p><strong>第一步，把手的动作换成一个数字。</strong> 第 17 页的电位器 R123 输出电压。假设程序把 12 位 ADC 的 0～4095 映射成每分钟 0～120 转，读到约 2048 时，目标就是每分钟约 60 转。这个范围由我们在程序里设定。</p>
+<p><strong>第二步，让电机获得动力。</strong> 单片机用定时器产生 PWM 信号，第 14 页的 AT8236 根据这个信号控制电机绕组的电流。电流来自第 02 页的动力支路。单片机引脚只需要发出控制信号，不必承受电机电流。</p>
+<p><strong>第三步，量出电机实际转得多快。</strong> 假设第 15 页的编码器经计数换算后，输出轴每转一圈对应 600 个计数。现在用 0.1 秒测得 45 个计数，实际转速就是 45 ÷ 600 ÷ 0.1 × 60 = 45 转/分。这里的 600 是演算值，做实验时要用自己的编码器参数。</p>
+<p><strong>第四步，把目标和实测值放在一起比较。</strong> 目标是每分钟 60 转，实测是 45 转，还差 15 转。程序可以适当增大 PWM 占空比，过一段时间再测一次。这样，电机的实际运动就能反过来影响下一次控制，这叫闭环。</p>
+<p>如果把图下面的反馈线拿掉，电位器也能直接调 PWM，轮子一样会转。但轮子上坡以后，程序并不知道速度降了多少。想明白这件事，你就明白为什么板上有了电机驱动，还要专门留出编码器接口。</p>
+<p>这里选第一路电机，方便第一次实验把注意力放在供电、驱动和反馈上。换成第二路时，再去第 20 页核对 SW7 第 5、6 位。一路选择电机控制信号，另一路选择编码器反馈，两路都要检查。</p>
+<h3 id="reading-guide">1.8 第一次打开原理图，建议按这个顺序读</h3>
+<p>我建议第一遍先挑一条完整的路线，读到自己能画出来就行。下面这三条可以按顺序练习。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+  <th>练习</th>
+  <th>建议翻页顺序</th>
+  <th>看完要能回答的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>用电位器调 LED 亮度</td>
+  <td>17 → 01 → 19</td>
+  <td>电压在哪里被读入？亮度由哪根引脚控制？</td>
+</tr>
+<tr>
+  <td>读温度并显示在屏幕上</td>
+  <td>10 → 01 → 19</td>
+  <td>I2C1、SPI1 各传递什么？为什么背光亮了也可能没有画面？</td>
+</tr>
+<tr>
+  <td>让直流电机按目标速度转动</td>
+  <td>02 → 17 → 14 → 15 → 20</td>
+  <td>谁提供动力？谁发命令？速度从哪儿反馈？哪组引脚会冲突？</td>
+</tr>
+</tbody>
+</table></div>
+<p>读一页时先圈出芯片和接口，再找供电、地和网络名。第二遍再补上旁边的保护器件、上拉电阻和滤波电容。遇到 U3、R4、Q1 这样的标注，它们是元件的位号。比如 U3 表示图里的那颗芯片，XL4015E1 才是用来查手册的型号。</p>
+<p>合上原理图，试着自己画出“输入、单片机、输出”这三部分，再给每一部分补上供电。能指出哪根线传信息、哪条路送电、信号经过哪里发生变化，就可以开始逐页学下面的模块了。</p>
+<h3 id="directory">1.9 原理图 20 页速查</h3>
+<p>表格左边是官方原理图页码。点击模块名称可以跳到讲解，每章开头的原理图链接会带你回到官方文档中对应的图页。</p>
 <div class="wrap"><table>
 <thead>
 <tr>
@@ -213,12 +339,6 @@
 </tr>
 </tbody>
 </table></div>
-<h3>1.4 读图前先认几个符号</h3>
-<p>原理图上的 U3、R4、Q1 叫位号，用于区分板上的元件。U 常用来标芯片或模块，R 代表电阻，C 代表电容，L 代表电感，D 代表二极管，Q 常用来标三极管或 MOS 管，SW 代表开关。位号帮你定位，旁边的型号或数值才告诉你具体用了什么。</p>
-<p>举个例子，U3 是这颗器件在图里的编号，XL4015E1 是它的型号。找电路先搜 U3，查手册再搜 XL4015E1。</p>
-<blockquote>
-<p>普通按键和指示灯实验可用核心板 USB 供电。板载直流和步进电机驱动需要与电机、驱动器匹配的 12 V 或 24 V 外部电源。更换接线前请先断电。继电器实验只接 36 V 以下直流负载，禁止接市电。</p>
-</blockquote>
 </section></div>
 <div id="result" hidden role="status"><span></span><button>清除搜索</button></div>
 <section class="chapter">
@@ -602,11 +722,11 @@ PD3 / TF_OR_EXT_IO_SWITCH
                  ↓
                I2C1
 </code></pre>
-<p>假设采样电阻为 0.01 Ω，两端压差为 20 mV。先把毫伏换成伏，再用欧姆定律计算。</p>
-<pre><code class="language-text">电流 I = 0.020 V ÷ 0.01 Ω = 2 A
+<p>按<a href="https://wiki.lckfb.com/zh-hans/fdb/fdb.html#_3-2-%E7%94%B5%E6%BA%90%E8%B7%AF%E5%BE%84%E4%BB%8B%E7%BB%8D">官方电源路径说明</a>，这一路采样电阻为 15 mΩ，也就是 0.015 Ω。假设测得两端压差为 30 mV，先把毫伏换成伏，再用欧姆定律计算。</p>
+<pre><code class="language-text">电流 I = 0.030 V ÷ 0.015 Ω = 2 A
 若测得总线电压为 12 V，功率 P = 12 V × 2 A = 24 W
 </code></pre>
-<p>上面的阻值和电压用于演算。实际计算请查手上板子的 R3 阻值。还要看负载电流是否真的流过 R3，旁路供电的电流不会被这颗采样电阻测到。</p>
+<p>上面的压差和总线电压是演算值。实际计算前，请核对手上板子的 R3 阻值和测量结果。还要看负载电流是否真的流过 R3，旁路供电的电流不会被这颗采样电阻测到。</p>
 <h3>11.5 AHT20-F 怎样把温湿度交给单片机</h3>
 <p>U43 内部完成传感和数字转换。单片机发起一次测量，等待器件完成转换，读出原始数据，再按手册换算出摄氏温度和相对湿度。地址有回应，只能说明器件在线，不能代替等待测量完成这一步。</p>
 <h3>11.6 为什么 V1.1 增加了两颗 PCA9517</h3>

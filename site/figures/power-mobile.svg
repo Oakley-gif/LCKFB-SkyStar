@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="348" height="490" viewBox="0 0 348 490" role="img" aria-labelledby="title"><title id="title">供电分支。外部电源供给电机驱动和降压电路。USB 可单独供给低压电路，不能替代电机动力电源。</title>
+<defs>
+<marker id="a" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10L2.5 5Z" fill="#486a7a"/></marker>
+<marker id="p" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10L2.5 5Z" fill="#85602f"/></marker>
+</defs><rect width="100%" height="100%" fill="white"/><g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<rect x="4" y="5" width="340" height="62" rx="6" stroke="#b89d76" stroke-width="1.25" fill="#faf6ef"/>
+<text x="174.0" y="29.439999999999998" font-size="16" font-weight="600" text-anchor="middle" fill="#85602f">外部电源 → SW1 → 保护与采样</text>
+<text x="174.0" y="53.0" font-size="14" font-weight="400" text-anchor="middle" fill="#475b66">DC1 或 P3 输入，经过 R3</text>
+<path d="M83 68V95" fill="none" stroke="#85602f" stroke-width="1.8" stroke-linejoin="round"   marker-end="url(#p)"/>
+<path d="M262 68V95" fill="none" stroke="#85602f" stroke-width="1.8" stroke-linejoin="round"   marker-end="url(#p)"/>
+<rect x="4" y="97" width="158" height="66" rx="6" stroke="#b89d76" stroke-width="1.25" fill="#faf6ef"/>
+<text x="83.0" y="123.1" font-size="15" font-weight="600" text-anchor="middle" fill="#85602f">电机动力支路</text>
+<text x="83.0" y="147.0" font-size="13" font-weight="400" text-anchor="middle" fill="#475b66">AT8236、TMC2209</text>
+<rect x="180" y="97" width="164" height="66" rx="6" stroke="#adbbc2" stroke-width="1.25" fill="#fcfdfd"/>
+<text x="262.0" y="123.1" font-size="15" font-weight="600" text-anchor="middle" fill="#202e37">降压与保护</text>
+<text x="262.0" y="147.0" font-size="13" font-weight="400" text-anchor="middle" fill="#475b66">XL4015E1、TL431</text>
+<rect x="4" y="195" width="158" height="64" rx="6" stroke="#adbbc2" stroke-width="1.25" fill="#fcfdfd"/>
+<text x="83.0" y="220.1" font-size="15" font-weight="600" text-anchor="middle" fill="#202e37">核心板 USB</text>
+<text x="83.0" y="244.0" font-size="14" font-weight="400" text-anchor="middle" fill="#475b66">经限流保护</text>
+<path d="M262 164V193" fill="none" stroke="#85602f" stroke-width="1.8" stroke-linejoin="round"   marker-end="url(#p)"/>
+<path d="M163 227H178" fill="none" stroke="#85602f" stroke-width="1.8" stroke-linejoin="round"   marker-end="url(#p)"/>
+<rect x="180" y="195" width="164" height="64" rx="6" stroke="#385e72" stroke-width="1.25" fill="#eaf1f5"/>
+<text x="262.0" y="232.44" font-size="16" font-weight="600" text-anchor="middle" fill="#385e72">5 V 低压供电</text>
+<path d="M262 260V275H18V319H38" fill="none" stroke="#85602f" stroke-width="1.8" stroke-linejoin="round"   marker-end="url(#p)"/>
+<rect x="40" y="289" width="304" height="60" rx="6" stroke="#adbbc2" stroke-width="1.25" fill="#fcfdfd"/>
+<text x="192.0" y="312.1" font-size="15" font-weight="600" text-anchor="middle" fill="#202e37">5 V 负载</text>
+<text x="192.0" y="336.0" font-size="14" font-weight="400" text-anchor="middle" fill="#475b66">彩灯、功放、HX711</text>
+<path d="M262 260V275H18V387H38" fill="none" stroke="#85602f" stroke-width="1.8" stroke-linejoin="round"   marker-end="url(#p)"/>
+<rect x="40" y="357" width="304" height="60" rx="6" stroke="#adbbc2" stroke-width="1.25" fill="#fcfdfd"/>
+<text x="192.0" y="380.1" font-size="15" font-weight="600" text-anchor="middle" fill="#202e37">稳压至 3.3 V</text>
+<text x="192.0" y="404.0" font-size="14" font-weight="400" text-anchor="middle" fill="#475b66">核心板、底板、扩展口</text>
+<path d="M262 260V275H18V455H38" fill="none" stroke="#85602f" stroke-width="1.8" stroke-linejoin="round"   marker-end="url(#p)"/>
+<rect x="40" y="425" width="304" height="60" rx="6" stroke="#adbbc2" stroke-width="1.25" fill="#fcfdfd"/>
+<text x="192.0" y="448.1" font-size="15" font-weight="600" text-anchor="middle" fill="#202e37">两组隔离电源</text>
+<text x="192.0" y="472.0" font-size="14" font-weight="400" text-anchor="middle" fill="#475b66">总线接口、光耦、继电器</text>
+</g></svg>

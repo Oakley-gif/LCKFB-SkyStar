@@ -4,7 +4,9 @@ const input = find('input');
 const result = find('#result');
 const menu = find('#menu');
 const pages = all('article');
-const links = all('#toc details a');
+const links = all('#toc details:not(.intro-links) a');
+const introLinks = all('.intro-links a');
+const topics = all('#architecture h3');
 const normalize = text => text.toLowerCase().replace(/[\s-]/g, '');
 const texts = pages.map((p,i) => normalize(p.textContent + links[i].textContent));
 
@@ -14,9 +16,9 @@ function setMenu(show) {
 }
 
 function highlight() {
-  const current = pages.filter(p => !p.hidden && p.getBoundingClientRect().top < 130).pop();
+  const current = [...topics, ...pages].filter(p => !p.closest('[hidden]') && p.getBoundingClientRect().top < 130).pop();
   const after = find('#study').getBoundingClientRect().top < 130;
-  links.forEach(link => {
+  [...introLinks, ...links].forEach(link => {
     const active = !after && link.hash === '#' + current?.id;
     if (!active) link.removeAttribute('aria-current');
     else if (!link.hasAttribute('aria-current')) {
@@ -37,11 +39,11 @@ function filter() {
     page.hidden = links[i].hidden = !hit;
     if (hit) count++;
   });
-  all('details,.chapter').forEach(group => {
+  all('details:not(.intro-links),.chapter').forEach(group => {
     group.hidden = !group.querySelector(':scope > article:not([hidden]),:scope > a:not([hidden])');
     if (query && !group.hidden && group.tagName === 'DETAILS') group.open = true;
   });
-  all('.intro,#study,#sources').forEach(el => el.hidden = Boolean(query));
+  all('.intro,.intro-links,#study,#sources').forEach(el => el.hidden = Boolean(query));
   result.hidden = !query;
   result.querySelector('span').textContent = count ? '找到 ' + count + ' 个相关模块' : '没有找到，试试器件型号或功能名。';
   setMenu(false);
@@ -49,7 +51,7 @@ function filter() {
   highlight();
 }
 
-function resetSearch() { input.value=''; filter(); }
+function resetSearch() { input.value=''; filter(); find('#toc').scrollTop = 0; }
 menu.onclick = () => setMenu(menu.getAttribute('aria-expanded') !== 'true');
 all('a[href^="#"]').forEach(a => a.addEventListener('click', () => {
   const target = document.getElementById(a.hash.slice(1));

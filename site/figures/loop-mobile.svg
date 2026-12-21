@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="348" height="418" viewBox="0 0 348 418" role="img" aria-labelledby="title"><title id="title">第一路直流电机调速示例。旋钮设定速度，单片机比较目标和反馈，通过驱动器控制电机，编码器把实际转速送回来。</title>
+<defs>
+<marker id="a" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10L2.5 5Z" fill="#486a7a"/></marker>
+<marker id="p" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10L2.5 5Z" fill="#85602f"/></marker>
+</defs><rect width="100%" height="100%" fill="white"/><g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<rect x="4" y="4" width="340" height="61" rx="6" stroke="#adbbc2" stroke-width="1.25" fill="#fcfdfd"/>
+<text x="174.0" y="27.939999999999998" font-size="16" font-weight="600" text-anchor="middle" fill="#202e37">电位器 R123</text>
+<text x="174.0" y="51.5" font-size="14" font-weight="400" text-anchor="middle" fill="#475b66">设定目标速度</text>
+<path d="M99 66V100" fill="none" stroke="#486a7a" stroke-width="1.8" stroke-linejoin="round"   marker-end="url(#a)"/>
+<text x="137" y="87" font-size="14" font-weight="400" text-anchor="middle" fill="#475b66">电压</text>
+<rect x="4" y="102" width="192" height="71" rx="6" stroke="#385e72" stroke-width="1.25" fill="#eaf1f5"/>
+<text x="100.0" y="130.94" font-size="16" font-weight="600" text-anchor="middle" fill="#385e72">单片机 MCU</text>
+<text x="100.0" y="154.5" font-size="14" font-weight="400" text-anchor="middle" fill="#475b66">比较目标与实测</text>
+<path d="M99 174V216" fill="none" stroke="#486a7a" stroke-width="1.8" stroke-linejoin="round"   marker-end="url(#a)"/>
+<text x="144" y="200" font-size="14" font-weight="400" text-anchor="middle" fill="#475b66">PWM</text>
+<rect x="4" y="218" width="192" height="67" rx="6" stroke="#adbbc2" stroke-width="1.25" fill="#fcfdfd"/>
+<text x="100.0" y="244.94" font-size="16" font-weight="600" text-anchor="middle" fill="#202e37">驱动器 AT8236</text>
+<text x="100.0" y="268.5" font-size="14" font-weight="400" text-anchor="middle" fill="#475b66">控制绕组电流</text>
+<rect x="228" y="218" width="98" height="67" rx="6" stroke="#b89d76" stroke-width="1.25" fill="#faf6ef"/>
+<text x="277.0" y="244.60000000000002" font-size="15" font-weight="600" text-anchor="middle" fill="#85602f">外部供电</text>
+<text x="277.0" y="268.5" font-size="14" font-weight="400" text-anchor="middle" fill="#475b66">动力支路</text>
+<path d="M226 251H198" fill="none" stroke="#85602f" stroke-width="1.8" stroke-linejoin="round"   marker-end="url(#p)"/>
+<path d="M99 286V339" fill="none" stroke="#85602f" stroke-width="1.8" stroke-linejoin="round"   marker-end="url(#p)"/>
+<text x="137" y="317" font-size="14" font-weight="400" text-anchor="middle" fill="#85602f">电流</text>
+<rect x="4" y="341" width="166" height="68" rx="6" stroke="#adbbc2" stroke-width="1.25" fill="#fcfdfd"/>
+<text x="87.0" y="368.44" font-size="16" font-weight="600" text-anchor="middle" fill="#202e37">直流电机</text>
+<text x="87.0" y="392.0" font-size="14" font-weight="400" text-anchor="middle" fill="#475b66">带动转轴</text>
+<rect x="205" y="341" width="139" height="68" rx="6" stroke="#adbbc2" stroke-width="1.25" fill="#fcfdfd"/>
+<text x="274.5" y="368.44" font-size="16" font-weight="600" text-anchor="middle" fill="#202e37">编码器</text>
+<text x="274.5" y="392.0" font-size="14" font-weight="400" text-anchor="middle" fill="#475b66">A、B 相脉冲</text>
+<path d="M172 375H203" fill="none" stroke="#486a7a" stroke-width="1.8" stroke-linejoin="round"   marker-end="url(#a)"/>
+<path d="M292 339V312H340V137H198" fill="none" stroke="#486a7a" stroke-width="1.8" stroke-linejoin="round"  stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="267" y="122" font-size="15" font-weight="600" text-anchor="middle" fill="#385e72">速度反馈</text>
+</g></svg>
